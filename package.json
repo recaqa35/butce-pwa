@@ -1,0 +1,21 @@
+{
+  "name": "btn-butce-not-takip",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BTN bütçe ve not takip uygulaması - web, Android ve iOS",
+  "scripts": {
+    "cap:sync": "cap sync",
+    "android:add": "cap add android",
+    "ios:add": "cap add ios",
+    "android:open": "cap open android",
+    "ios:open": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/ios": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}

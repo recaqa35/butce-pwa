@@ -1,0 +1,13 @@
+{
+  "appId": "com.btn.butce",
+  "appName": "BTN Bütçe Takip",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
