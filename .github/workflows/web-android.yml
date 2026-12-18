@@ -68,19 +68,26 @@ jobs:
         run: |
           python - <<'PY'
           import json
-          import re
           from pathlib import Path
 
           version = json.loads(Path("package.json").read_text())["version"]
           major, minor, patch = (int(part) for part in version.split("."))
           version_code = major * 1000000 + minor * 1000 + patch
           gradle = Path("android/app/build.gradle")
-          content = gradle.read_text()
-          content, code_count = re.subn(r"(?m)^\\s*versionCode\\s+\\d+", f"versionCode {version_code}", content, count=1)
-          content, name_count = re.subn(r"(?m)^\\s*versionName\\s+['\\\"][^'\\\"]+['\\\"]", f'versionName "{version}"', content, count=1)
+          lines = gradle.read_text().splitlines()
+          code_count = name_count = 0
+          for index, line in enumerate(lines):
+              stripped = line.strip()
+              indent = line[:len(line) - len(line.lstrip())]
+              if stripped.startswith("versionCode "):
+                  lines[index] = f"{indent}versionCode {version_code}"
+                  code_count += 1
+              elif stripped.startswith("versionName "):
+                  lines[index] = f'{indent}versionName "{version}"'
+                  name_count += 1
           if code_count != 1 or name_count != 1:
               raise SystemExit("Android Gradle version fields were not found exactly once")
-          gradle.write_text(content)
+          gradle.write_text("\\n".join(lines) + "\\n")
           PY
       - run: npx cap sync android
       - name: Build Android test APK
