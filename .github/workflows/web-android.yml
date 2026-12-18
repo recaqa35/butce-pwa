@@ -87,7 +87,7 @@ jobs:
                   name_count += 1
           if code_count != 1 or name_count != 1:
               raise SystemExit("Android Gradle version fields were not found exactly once")
-          gradle.write_text("\\n".join(lines) + "\\n")
+          gradle.write_text("\n".join(lines) + "\n")
           PY
       - run: npx cap sync android
       - name: Build Android test APK
