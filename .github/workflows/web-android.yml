@@ -1,0 +1,100 @@
+name: Web and Android validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: btn-butce-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run check
+      - name: Check package version against release tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          PACKAGE_VERSION="$(node -p "require('./package.json').version")"
+          test "$TAG" = "$PACKAGE_VERSION" || { echo "Tag $TAG does not match package.json $PACKAGE_VERSION"; exit 1; }
+
+  deploy-web:
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./www
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  android-test-apk:
+    needs: validate
+    if: github.event_name == 'pull_request' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx cap add android
+      - name: Apply shared app version to Android package
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          version = json.loads(Path("package.json").read_text())["version"]
+          major, minor, patch = (int(part) for part in version.split("."))
+          version_code = major * 1000000 + minor * 1000 + patch
+          gradle = Path("android/app/build.gradle")
+          lines = gradle.read_text().splitlines()
+          code_count = name_count = 0
+          for index, line in enumerate(lines):
+              stripped = line.strip()
+              indent = line[:len(line) - len(line.lstrip())]
+              if stripped.startswith("versionCode "):
+                  lines[index] = f"{indent}versionCode {version_code}"
+                  code_count += 1
+              elif stripped.startswith("versionName "):
+                  lines[index] = f'{indent}versionName "{version}"'
+                  name_count += 1
+          if code_count != 1 or name_count != 1:
+              raise SystemExit("Android Gradle version fields were not found exactly once")
+          gradle.write_text("\n".join(lines) + "\n")
+          PY
+      - run: npx cap sync android
+      - name: Build Android test APK
+        run: cd android && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: btn-butce-android-${{ github.event.pull_request.number || github.ref_name }}
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
