@@ -66,12 +66,22 @@ jobs:
       - run: npx cap add android
       - name: Apply shared app version to Android package
         run: |
-          VERSION_NAME="$(node -p "require('./package.json').version")"
-          VERSION_CODE="$(node -e "const [a,b,c]=require('./package.json').version.split('.').map(Number); console.log(a*1000000+b*1000+c)")"
-          sed -i -E "s/versionCode [0-9]+/versionCode ${VERSION_CODE}/" android/app/build.gradle
-          sed -i -E "s/versionName \"[^\"]+\"/versionName \"${VERSION_NAME}\"/" android/app/build.gradle
-          grep -q "versionCode ${VERSION_CODE}" android/app/build.gradle
-          grep -q "versionName \"${VERSION_NAME}\"" android/app/build.gradle
+          python - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          version = json.loads(Path("package.json").read_text())["version"]
+          major, minor, patch = (int(part) for part in version.split("."))
+          version_code = major * 1000000 + minor * 1000 + patch
+          gradle = Path("android/app/build.gradle")
+          content = gradle.read_text()
+          content, code_count = re.subn(r"(?m)^\\s*versionCode\\s+\\d+", f"versionCode {version_code}", content, count=1)
+          content, name_count = re.subn(r"(?m)^\\s*versionName\\s+['\\\"][^'\\\"]+['\\\"]", f'versionName "{version}"', content, count=1)
+          if code_count != 1 or name_count != 1:
+              raise SystemExit("Android Gradle version fields were not found exactly once")
+          gradle.write_text(content)
+          PY
       - run: npx cap sync android
       - name: Build Android test APK
         run: cd android && ./gradlew assembleDebug
