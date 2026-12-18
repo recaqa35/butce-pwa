@@ -1930,6 +1930,14 @@ function syncNotifyButtonState() {
   }
 }
 
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  const detailModal = document.getElementById("normalNotDetayModal");
+  if (detailModal && detailModal.style.display !== "none") {
+    detailModal.style.display = "none";
+  }
+});
+
 function initPwaFeatures() {
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
@@ -2719,9 +2727,15 @@ document.addEventListener("click", (e) => {
     return;
   }
 
-  if (e.target.id === "btnCloseNormalNotDetayModal" || e.target.id === "btnCancelNormalNotDetayModal") {
-    const m = document.getElementById("normalNotDetayModal");
-    if (m) m.style.display = "none";
+  const detailCloseButton = e.target.closest?.("#btnCloseNormalNotDetayModal, #btnCancelNormalNotDetayModal");
+  if (detailCloseButton) {
+    const detailModal = document.getElementById("normalNotDetayModal");
+    if (detailModal) detailModal.style.display = "none";
+    return;
+  }
+  const detailBackdrop = document.getElementById("normalNotDetayModal");
+  if (detailBackdrop && e.target === detailBackdrop) {
+    detailBackdrop.style.display = "none";
     return;
   }
 
@@ -3143,7 +3157,7 @@ function waitForGoogleAuthScript(timeoutMs = 5000) {
   });
 }
 
-async function autoConnectDriveAndSyncOnUnlock() {
+async function autoConnectDriveAndSyncOnUnlock({ allowInteractive = false } = {}) {
   if (driveStatus) driveStatus.textContent = "Drive: Otomatik bağlanıyor...";
   const gsiReady = await waitForGoogleAuthScript(5000);
   if (!gsiReady) {
@@ -3170,7 +3184,13 @@ async function autoConnectDriveAndSyncOnUnlock() {
         // Sessiz yenileme başarısızsa aşağıda standart istemi dene
       }
     }
-    // 2. Doğrudan Google Drive bağlantısını başlat (Tamam butonunun tıklama olayı içinden tetiklendiği için popup engellenmez)
+    // Oturum yoksa kilit açılışında Google hesap penceresi gösterme.
+    // Kısa ömürlü token kalıcı saklanmaz; kullanıcı Drive Bağlan düğmesiyle yeniden yetki verebilir.
+    if (!allowInteractive) {
+      updateDriveConnectButtonUI(false);
+      if (driveStatus) driveStatus.textContent = "Drive: Yeniden bağlanmak için Drive Bağlan düğmesine dokunun.";
+      return;
+    }
     await connectGoogleDrive(false, false);
     await loadRemoteStateIfExists();
     await syncAllToDrive();
