@@ -1201,3 +1201,31 @@ table.excel-table tbody tr.unpaid-expense-row .paid-box {
   border-radius: 8px;
   cursor: pointer;
 }
+
+
+/* Mobil ekranda not pencereleri görünür alanın dışına taşmasın. */
+#normalNotModal,
+#normalNotDetayModal {
+  padding: 10px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+#normalNotModal > div,
+#normalNotDetayModal > div {
+  width: 100% !important;
+  max-width: 740px;
+  max-height: calc(100dvh - 20px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+}
+@media (max-width: 600px) {
+  #normalNotModal > div,
+  #normalNotDetayModal > div {
+    padding: 14px !important;
+    border-radius: 10px;
+  }
+  #normalNotDetayIcerik {
+    overflow-wrap: anywhere;
+  }
+}
