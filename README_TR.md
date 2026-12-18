@@ -62,7 +62,18 @@ Google OAuth istemci kimliğinin JavaScript uygulamasında bulunması normaldir;
 
 **Native WebView OAuth doğrulaması:** Google Identity Services token popup akışı masaüstü/tarayıcıda çalışacak şekilde tasarlanmıştır. Capacitor Android/iOS WebView üzerinde Google oturum açma penceresinin cihaz/Google OAuth politikalarına göre ayrıca test edilmesi gerekir. WebView popup'ı engellerse native Google Sign-In / system-browser OAuth akışına geçiş gerekir; bu paket bu kimlik doğrulama değişikliğini henüz uygulamış sayılmaz.
 
+## Sürümleme ve otomatik kontrol
+
+- Uygulama sürümü `package.json` içindeki `version` alanından yönetilir.
+- Değişiklikler önce ayrı geliştirme dalında hazırlanır; `main` dalına açılan pull request'te JavaScript sözdizimi kontrolleri çalışır.
+- Web yayını, GitHub Pages kaynağı **GitHub Actions** olarak ayarlandıktan sonra `main` dalına gönderilen değişikliklerle `www/` klasöründen yapılır.
+- Android deneme APK'sı, sürüm etiketi (`v1.1.0` gibi) gönderildiğinde GitHub Actions tarafından üretilir ve workflow artifact olarak 30 gün saklanır.
+- Bu APK imzalı mağaza sürümü değildir. Telefona yeni sürüm yükleyerek güncelleme için aynı kalıcı Android imzalama anahtarı gerekir; Play Store dağıtımı ve otomatik uygulama güncellemesi ayrıca yapılandırılmalıdır.
+- Web/PWA güncellemesi Android'in kurulu APK'sını otomatik değiştirmez. Android için yeni APK üretilip kurulmalıdır.
+
 ## 5. Senkronizasyon ve veri güvenliği
+**Uygulama kilit şifresi ile veri şifrelemesini karıştırmayın:** mevcut kilit ekranı SHA-256 özetiyle şifreyi doğrular; bütçe/not kayıtlarını AES ile şifrelemez. Tarayıcıdaki yerel kayıtlar bu nedenle şifreli kabul edilmemelidir. Gerçek şifreleme; bütün depolama kullanan modülleri birlikte değiştiren, yedekleme/doğrulama ve geri dönüş adımları olan ayrı bir veri geçişi gerektirir. Bu sürüm mevcut kayıtları dönüştürmez veya silmez.
+
 
 - Uygulama yerel önbelleği kullanır; ortak veri kaynağı Google Drive'daki JSON dosyasıdır.
 - Otomatik kaydetme, Drive'a yazma ve yaklaşık 15 saniyede bir uzaktaki değişikliği kontrol etme mantığı korunmuştur.
