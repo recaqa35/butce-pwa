@@ -9,7 +9,7 @@
     "ios:add": "cap add ios",
     "android:open": "cap open android",
     "ios:open": "cap open ios",
-    "check": "node --check www/app.js && node --check www/notes.js && node --check www/reports.js"
+    "check": "node --check www/app.js && node --check www/notes.js && node --check www/reports.js && node --check www/maas-eklentisi.js"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
