@@ -40,6 +40,7 @@ const UPLOAD_API = "https://www.googleapis.com/upload/drive/v3";
 const STORAGE_DRIVE_SESSION_KEY = "butce_drive_session_v1";
 
 let accessToken = null;
+let nativeGoogleLoginInitialization = null;
 let accessTokenExpiresAt = 0;
 let folderId = null;
 let stateFileId = null;
@@ -2036,13 +2037,24 @@ function connectGoogleDrive(forceConsent = false, silentPrompt = false) {
         reject(new Error("Drive oturumu sona erdi. Yeniden bağlanmak için Drive Bağlan düğmesine dokunun."));
         return;
       }
-      SocialLogin.initialize({ google: { webClientId: CLIENT_ID, mode: "online" } })
+      if (!nativeGoogleLoginInitialization) {
+        nativeGoogleLoginInitialization = SocialLogin.initialize({
+          google: { webClientId: CLIENT_ID, mode: "online" }
+        }).catch((error) => {
+          nativeGoogleLoginInitialization = null;
+          throw error;
+        });
+      }
+      nativeGoogleLoginInitialization
         .then(() => SocialLogin.login({
           provider: "google",
           options: { scopes: [SCOPE], style: "bottom", autoSelectEnabled: true, filterByAuthorizedAccounts: false }
         }))
         .then((response) => {
-          const token = response?.result?.accessToken;
+          const accessTokenResult = response?.result?.accessToken;
+          const token = typeof accessTokenResult === "string"
+            ? accessTokenResult
+            : accessTokenResult?.token;
           if (!token) throw new Error("Google Drive erişim anahtarı alınamadı");
           saveDriveSessionToStorage(token, 3600);
           if (driveStatus) driveStatus.textContent = "Drive: Bağlandı";
