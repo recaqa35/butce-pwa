@@ -1,3 +1,5 @@
+import { Capacitor } from "@capacitor/core";
+import { SocialLogin } from "@capgo/capacitor-social-login";
 import {
   initNotesModule,
   renderNotesPanel,
@@ -2026,6 +2028,28 @@ function connectGoogleDrive(forceConsent = false, silentPrompt = false) {
       if (driveStatus) driveStatus.textContent = "Drive: Bağlandı";
       updateDriveConnectButtonUI(true);
       resolve(accessToken);
+      return;
+    }
+
+    if (Capacitor.getPlatform() === "android") {
+      if (silentPrompt) {
+        reject(new Error("Drive oturumu sona erdi. Yeniden bağlanmak için Drive Bağlan düğmesine dokunun."));
+        return;
+      }
+      SocialLogin.initialize({ google: { webClientId: CLIENT_ID, mode: "online" } })
+        .then(() => SocialLogin.login({
+          provider: "google",
+          options: { scopes: [SCOPE], style: "bottom", autoSelectEnabled: true, filterByAuthorizedAccounts: false }
+        }))
+        .then((response) => {
+          const token = response?.result?.accessToken;
+          if (!token) throw new Error("Google Drive erişim anahtarı alınamadı");
+          saveDriveSessionToStorage(token, 3600);
+          if (driveStatus) driveStatus.textContent = "Drive: Bağlandı";
+          updateDriveConnectButtonUI(true);
+          resolve(accessToken);
+        })
+        .catch(reject);
       return;
     }
 
