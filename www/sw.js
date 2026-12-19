@@ -1,9 +1,10 @@
-const CACHE_NAME = "btn-dynamic-v5";
+const CACHE_NAME = "btn-dynamic-v6";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./app.bundle.js",
   "./notes.js",
   "./reports.js",
   "./maas-eklentisi.js",
