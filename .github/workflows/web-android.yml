@@ -25,6 +25,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      - run: npm run build
       - run: npm run check
       - name: Check package version against release tag
         if: startsWith(github.ref, 'refs/tags/v')
@@ -42,6 +43,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -63,7 +69,39 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      - run: npm run build
       - run: npx cap add android
+      - name: Add native Google OAuth activity bridge
+        run: |
+          mkdir -p android/app/src/main/java/com/btn/butce
+          cat > android/app/src/main/java/com/btn/butce/MainActivity.java <<'JAVA'
+          package com.btn.butce;
+
+          import android.content.Intent;
+          import android.util.Log;
+          import com.getcapacitor.BridgeActivity;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginHandle;
+          import ee.forgr.capacitor.social.login.GoogleProvider;
+          import ee.forgr.capacitor.social.login.ModifiedMainActivityForSocialLoginPlugin;
+          import ee.forgr.capacitor.social.login.SocialLoginPlugin;
+
+          public class MainActivity extends BridgeActivity implements ModifiedMainActivityForSocialLoginPlugin {
+            @Override
+            public void onActivityResult(int requestCode, int resultCode, Intent data) {
+              super.onActivityResult(requestCode, resultCode, data);
+              if (requestCode >= GoogleProvider.REQUEST_AUTHORIZE_GOOGLE_MIN && requestCode < GoogleProvider.REQUEST_AUTHORIZE_GOOGLE_MAX) {
+                PluginHandle handle = getBridge().getPlugin("SocialLogin");
+                if (handle == null) { Log.i("Google Activity Result", "SocialLogin handle is null"); return; }
+                Plugin plugin = handle.getInstance();
+                if (!(plugin instanceof SocialLoginPlugin)) { Log.i("Google Activity Result", "SocialLogin instance mismatch"); return; }
+                ((SocialLoginPlugin) plugin).handleGoogleLoginIntent(requestCode, data);
+              }
+            }
+            @Override
+            public void IHaveModifiedTheMainActivityForTheUseWithSocialLoginPlugin() {}
+          }
+          JAVA
       - name: Apply shared app version to Android package
         run: |
           python - <<'PY'
