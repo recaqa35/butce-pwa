@@ -9,5 +9,12 @@
   },
   "android": {
     "allowMixedContent": false
+  },
+  "plugins": {
+    "SocialLogin": {
+      "providers": {
+        "google": true
+      }
+    }
   }
 }
