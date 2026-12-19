@@ -9,14 +9,17 @@
     "ios:add": "cap add ios",
     "android:open": "cap open android",
     "ios:open": "cap open ios",
-    "check": "node --check www/app.js && node --check www/notes.js && node --check www/reports.js && node --check www/maas-eklentisi.js"
+    "check": "node --check www/app.js && node --check www/notes.js && node --check www/reports.js && node --check www/maas-eklentisi.js",
+    "build": "esbuild www/app.js --bundle --format=esm --outfile=www/app.bundle.js"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
     "@capacitor/core": "^7.4.3",
-    "@capacitor/ios": "^7.4.3"
+    "@capacitor/ios": "^7.4.3",
+    "@capgo/capacitor-social-login": "^7.0.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.4.3"
+    "@capacitor/cli": "^7.4.3",
+    "esbuild": "^0.25.0"
   }
 }
