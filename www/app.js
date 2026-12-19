@@ -2048,7 +2048,7 @@ function connectGoogleDrive(forceConsent = false, silentPrompt = false) {
       nativeGoogleLoginInitialization
         .then(() => SocialLogin.login({
           provider: "google",
-          options: { scopes: [SCOPE], style: "bottom", autoSelectEnabled: true, filterByAuthorizedAccounts: false }
+          options: { scopes: [SCOPE] }
         }))
         .then((response) => {
           const accessTokenResult = response?.result?.accessToken;
