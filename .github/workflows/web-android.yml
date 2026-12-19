@@ -128,6 +128,14 @@ jobs:
           gradle.write_text("\n".join(lines) + "\n")
           PY
       - run: npx cap sync android
+      - name: Keep AndroidX Browser compatible with Android SDK 35
+        run: |
+          cat >> android/app/build.gradle <<'GRADLE'
+
+          configurations.configureEach {
+              resolutionStrategy.force 'androidx.browser:browser:1.8.0'
+          }
+          GRADLE
       - name: Build Android test APK
         run: cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
