@@ -574,10 +574,9 @@
           <input type="text" id="noteGroupInput" list="noteGroupList" placeholder="Seçin veya yazın" />
           <datalist id="noteGroupList"></datalist>
         </label>
-        <label style="display:flex; flex-direction:column; gap:4px; font-weight:600;">Dönem
-          <select id="notePeriodSelect">
-            <option value="">Genel (Dönemsiz)</option>
-          </select>
+        <label style="display:flex; flex-direction:column; gap:4px; font-weight:600;">Dönem (YYYY-AA veya boş)
+          <input type="text" id="notePeriodInput" list="notePeriodList" placeholder="Örn: 2027-05 (boş = Genel)" autocomplete="off" />
+          <datalist id="notePeriodList"></datalist>
         </label>
         <label style="display:flex; flex-direction:column; gap:4px; font-weight:600;">Son Tarih
           <input type="date" id="noteDueDateInput" />

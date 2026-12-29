@@ -3055,7 +3055,29 @@ renderPeriodTables();
 // UYGULAMA GİRİŞ ŞİFRESİ VE OTO-DRIVE AÇILIŞI
 // ==========================================
 const STORAGE_APP_PASSWORD_HASH_KEY = "butce_app_password_hash_v1";
-const DEFAULT_INITIAL_PASSWORD = "1234"; // İlk giriş varsayılan şifresi (ilk girişten sonra değiştirilebilir)
+const SESSION_UNLOCK_KEY = "butce_app_unlocked_session_v1";
+
+function isSessionUnlocked() {
+  try {
+    return sessionStorage.getItem(SESSION_UNLOCK_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function setSessionUnlocked() {
+  try {
+    sessionStorage.setItem(SESSION_UNLOCK_KEY, "1");
+  } catch {}
+}
+
+function hasStoredPassword() {
+  try {
+    return Boolean(localStorage.getItem(STORAGE_APP_PASSWORD_HASH_KEY));
+  } catch {
+    return false;
+  }
+}
 
 async function hashPasswordSha256(plain) {
   const text = String(plain ?? "");
@@ -3070,13 +3092,11 @@ async function hashPasswordSha256(plain) {
 }
 
 async function getStoredPasswordHash() {
-  let saved = null;
-  try { saved = localStorage.getItem(STORAGE_APP_PASSWORD_HASH_KEY); } catch {}
-  if (!saved) {
-    saved = await hashPasswordSha256(DEFAULT_INITIAL_PASSWORD);
-    try { localStorage.setItem(STORAGE_APP_PASSWORD_HASH_KEY, saved); } catch {}
+  try {
+    return localStorage.getItem(STORAGE_APP_PASSWORD_HASH_KEY) || null;
+  } catch {
+    return null;
   }
-  return saved;
 }
 
 function waitForGoogleAuthScript(timeoutMs = 5000) {
@@ -3140,8 +3160,11 @@ async function autoConnectDriveAndSyncOnUnlock() {
 function initAppLockScreen() {
   const overlay = document.getElementById("appLockOverlay");
   const mainContainer = document.getElementById("mainAppContainer");
+  const titleEl = document.getElementById("appLockTitle");
+  const subtitleEl = document.getElementById("appLockSubtitle");
   const form = document.getElementById("appLockForm");
   const input = document.getElementById("appLockInput");
+  const confirmInput = document.getElementById("appLockConfirmInput");
   const errorBox = document.getElementById("appLockError");
   const submitBtn = document.getElementById("btnAppLockSubmit");
 
@@ -3160,56 +3183,94 @@ function initAppLockScreen() {
     return;
   }
 
-  // İlk açılışta varsayılan şifre hash'ini hazırla
-  getStoredPasswordHash().catch(() => {});
-
-  setTimeout(() => {
-    try { input.focus(); } catch {}
-  }, 50);
-
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (errorBox) errorBox.textContent = "";
-    const entered = input.value;
-    if (!entered) {
-      if (errorBox) errorBox.textContent = "Lütfen şifreyi girin.";
-      input.focus();
-      return;
+  // Sayfa yenilendiğinde oturum açıksa tekrar şifre sorma
+  if (isSessionUnlocked() && hasStoredPassword()) {
+    overlay.style.display = "none";
+    if (mainContainer) mainContainer.style.display = "";
+  } else {
+    const isFirstSetup = !hasStoredPassword();
+    if (isFirstSetup) {
+      if (titleEl) titleEl.textContent = "İlk Giriş — Şifre Oluştur";
+      if (subtitleEl) subtitleEl.textContent = "Uygulamanızı korumak için en az 4 karakterli bir giriş şifresi belirleyin.";
+      if (confirmInput) {
+        confirmInput.style.display = "";
+        confirmInput.required = true;
+      }
+      if (submitBtn) submitBtn.textContent = "Şifreyi Kaydet ve Giriş Yap";
+    } else {
+      if (confirmInput) {
+        confirmInput.style.display = "none";
+        confirmInput.required = false;
+      }
+      if (submitBtn) submitBtn.textContent = "Tamam";
     }
 
-    if (submitBtn) {
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Kontrol ediliyor...";
-    }
+    setTimeout(() => {
+      try { input.focus(); } catch {}
+    }, 50);
 
-    try {
-      const storedHash = await getStoredPasswordHash();
-      const enteredHash = await hashPasswordSha256(entered);
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (errorBox) errorBox.textContent = "";
+      const entered = input.value;
+      const firstSetupNow = !hasStoredPassword();
 
-      if (enteredHash !== storedHash) {
-        if (errorBox) errorBox.textContent = "Hatalı şifre! Tekrar deneyin.";
-        input.value = "";
+      if (!entered) {
+        if (errorBox) errorBox.textContent = "Lütfen şifreyi girin.";
         input.focus();
         return;
       }
 
-      // Şifre doğru: kullanıcı tıklama bağlamını kaybetmeden önce Drive bağlantısını hemen başlat!
-      if (submitBtn) submitBtn.textContent = "Drive bağlanıyor...";
-      const drivePromise = autoConnectDriveAndSyncOnUnlock();
-
-      // Uygulamayı aç ve kilit ekranını kaldır
-      overlay.style.display = "none";
-      if (mainContainer) mainContainer.style.display = "";
-      input.value = "";
-
-      await drivePromise;
-    } finally {
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Tamam";
+      if (firstSetupNow) {
+        if (entered.length < 4) {
+          if (errorBox) errorBox.textContent = "Şifre en az 4 karakter olmalıdır.";
+          input.focus();
+          return;
+        }
+        const confirmed = confirmInput?.value || "";
+        if (entered !== confirmed) {
+          if (errorBox) errorBox.textContent = "Girilen şifreler eşleşmiyor.";
+          confirmInput?.focus();
+          return;
+        }
+        const newHash = await hashPasswordSha256(entered);
+        try { localStorage.setItem(STORAGE_APP_PASSWORD_HASH_KEY, newHash); } catch {}
       }
-    }
-  });
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Kontrol ediliyor...";
+      }
+
+      try {
+        const storedHash = await getStoredPasswordHash();
+        const enteredHash = await hashPasswordSha256(entered);
+
+        if (enteredHash !== storedHash) {
+          if (errorBox) errorBox.textContent = "Hatalı şifre! Tekrar deneyin.";
+          input.value = "";
+          input.focus();
+          return;
+        }
+
+        setSessionUnlocked();
+        if (submitBtn) submitBtn.textContent = "Drive bağlanıyor...";
+        const drivePromise = autoConnectDriveAndSyncOnUnlock();
+
+        overlay.style.display = "none";
+        if (mainContainer) mainContainer.style.display = "";
+        input.value = "";
+        if (confirmInput) confirmInput.value = "";
+
+        await drivePromise;
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Tamam";
+        }
+      }
+    });
+  }
 
   // Şifre Değiştirme Modalı işlemleri
   const openChangeModal = () => {
@@ -3264,3 +3325,56 @@ function initAppLockScreen() {
 
 initAppLockScreen();
 
+// ==========================================
+// GİDER KALEMLERİ SON ÖDEME TARİHİ BİLDİRİMLERİ
+// ==========================================
+const STORAGE_DUE_NOTIFIED_KEY = "butce_due_date_notified_v1";
+
+function checkExpenseDueDateReminders() {
+  if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+  let notified = {};
+  try {
+    notified = JSON.parse(localStorage.getItem(STORAGE_DUE_NOTIFIED_KEY) || "{}");
+  } catch {}
+
+  const todayIso = getTodayDateValue();
+  let changed = false;
+
+  for (const [period, pData] of Object.entries(periodEntriesMap || {})) {
+    const overrides = pData?.overrides || {};
+    for (const [key, ov] of Object.entries(overrides)) {
+      if (!ov || ov.paid || !ov.dueDate || ov.dueDate > todayIso) continue;
+      const notifyKey = `exp__${period}__${key}__${ov.dueDate}`;
+      if (notified[notifyKey]) continue;
+
+      const kalemId = key.split("__")[0];
+      const kalemObj = kalemler.find((k) => k.id === kalemId);
+      const title = "Gider Son Ödeme Tarihi";
+      const body = `${kalemObj?.name || "Gider kalemi"} (${period}) son ödeme tarihi: ${formatDateTR(ov.dueDate)}`;
+
+      notified[notifyKey] = true;
+      changed = true;
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.getRegistration().then((reg) => {
+          if (reg && typeof reg.showNotification === "function") {
+            reg.showNotification(title, { body, tag: notifyKey, requireInteraction: true });
+          } else {
+            new Notification(title, { body, tag: notifyKey });
+          }
+        }).catch(() => {
+          try { new Notification(title, { body, tag: notifyKey }); } catch {}
+        });
+      } else {
+        try { new Notification(title, { body, tag: notifyKey }); } catch {}
+      }
+    }
+  }
+
+  if (changed) {
+    try { localStorage.setItem(STORAGE_DUE_NOTIFIED_KEY, JSON.stringify(notified)); } catch {}
+  }
+}
+
+setInterval(checkExpenseDueDateReminders, 60000);
+setTimeout(checkExpenseDueDateReminders, 3000);

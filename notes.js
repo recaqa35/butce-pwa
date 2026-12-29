@@ -19,7 +19,8 @@ const noteForm = document.getElementById("noteForm");
 const noteTextInput = document.getElementById("noteTextInput");
 const noteGroupInput = document.getElementById("noteGroupInput");
 const noteGroupList = document.getElementById("noteGroupList");
-const notePeriodSelect = document.getElementById("notePeriodSelect");
+const notePeriodInput = document.getElementById("notePeriodInput");
+const notePeriodList = document.getElementById("notePeriodList");
 const noteDueDateInput = document.getElementById("noteDueDateInput");
 const noteReminderAtInput = document.getElementById("noteReminderAtInput");
 const noteRepeatSelect = document.getElementById("noteRepeatSelect");
@@ -123,7 +124,7 @@ export function openNormalNotModal(noteId = null) {
     if (btnSave) btnSave.textContent = "Güncelle";
     if (noteTextInput) noteTextInput.value = n.text || "";
     if (noteGroupInput) noteGroupInput.value = n.group || "Genel";
-    if (notePeriodSelect) notePeriodSelect.value = n.period || "";
+    if (notePeriodInput) notePeriodInput.value = n.period || "";
     if (noteDueDateInput) noteDueDateInput.value = n.dueDate || "";
     if (noteReminderAtInput) noteReminderAtInput.value = n.reminderAt || "";
     if (noteRepeatSelect) noteRepeatSelect.value = n.repeat || "none";
@@ -133,7 +134,7 @@ export function openNormalNotModal(noteId = null) {
     if (btnSave) btnSave.textContent = "Kaydet";
     noteForm?.reset();
     if (noteGroupInput) noteGroupInput.value = "Genel";
-    if (notePeriodSelect) notePeriodSelect.value = hooks.getActivePeriod() || "";
+    if (notePeriodInput) notePeriodInput.value = hooks.getActivePeriod() || "";
     if (noteRepeatSelect) noteRepeatSelect.value = "none";
   }
 
@@ -202,20 +203,11 @@ function renderLinkedInfoOptions() {
 }
 
 function renderNotePeriodOptions() {
-  if (!notePeriodSelect) return;
-  const prevVal = notePeriodSelect.value;
-  const activePeriod = hooks.getActivePeriod();
-  const periods = hooks.getRegisteredPeriods();
-  const options = [`<option value="">Genel (Dönemsiz)</option>`];
-  for (const p of periods) {
-    options.push(`<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`);
-  }
-  notePeriodSelect.innerHTML = options.join("");
-  if (prevVal && periods.includes(prevVal)) {
-    notePeriodSelect.value = prevVal;
-  } else if (activePeriod) {
-    notePeriodSelect.value = activePeriod;
-  }
+  if (!notePeriodList) return;
+  const periods = Array.from(new Set(hooks.getRegisteredPeriods() || [])).sort();
+  notePeriodList.innerHTML = periods
+    .map((p) => `<option value="${escapeHtml(p)}"></option>`)
+    .join("");
 }
 
 function formatReminderLabel(remAt) {
@@ -312,6 +304,7 @@ function showInAppReminderPopup(note, reminderTimeStr) {
     const target = notesData.find((n) => n.id === note.id);
     if (target) {
       target.done = true;
+      ensureNextYearNote(target);
       saveNotesToStorage();
       renderNotesPanel();
     }
@@ -336,6 +329,56 @@ async function triggerSystemNotification(title, body, tag) {
   try {
     new Notification(title, { body, tag });
   } catch {}
+}
+
+
+function addOneYearToPeriod(ym) {
+  const s = String(ym || "").trim();
+  const m = s.match(/^(\d{4})-(0[1-9]|1[0-2])$/);
+  if (!m) return s;
+  return `${Number(m[1]) + 1}-${m[2]}`;
+}
+
+function addOneYearToDate(dateStr) {
+  const s = String(dateStr || "").trim();
+  const m = s.match(/^(\d{4})-(0[1-9]|1[0-2])-(\d{2})$/);
+  if (!m) return s;
+  const y = Number(m[1]) + 1;
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  const maxDay = new Date(y, mo, 0).getDate();
+  return `${y}-${String(mo).padStart(2, "0")}-${String(Math.min(d, maxDay)).padStart(2, "0")}`;
+}
+
+function addOneYearToDateTime(dtStr) {
+  const s = String(dtStr || "").trim();
+  if (!s) return "";
+  const d = new Date(s);
+  if (Number.isNaN(d.getTime())) return s;
+  d.setFullYear(d.getFullYear() + 1);
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function ensureNextYearNote(target) {
+  if (!target || target.repeat !== "yearly") return;
+  if (target.yearlyCloned) return;
+  const nextPeriod = target.period ? addOneYearToPeriod(target.period) : "";
+  const nextDueDate = target.dueDate ? addOneYearToDate(target.dueDate) : "";
+  const nextReminderAt = target.reminderAt ? addOneYearToDateTime(target.reminderAt) : "";
+  target.yearlyCloned = true;
+  notesData.unshift({
+    id: `note_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    text: target.text,
+    group: target.group || "Genel",
+    period: nextPeriod,
+    dueDate: nextDueDate,
+    reminderAt: nextReminderAt,
+    repeat: "yearly",
+    linkedInfoId: target.linkedInfoId || "",
+    done: false,
+    yearlyCloned: false
+  });
 }
 
 export function checkDueReminders() {
@@ -579,7 +622,7 @@ export function initNotesModule(customHooks = {}) {
             ...notesData[idx],
             text,
             group,
-            period: notePeriodSelect?.value || "",
+            period: (notePeriodInput?.value || "").trim(),
             dueDate: noteDueDateInput?.value || "",
             reminderAt: reminderVal,
             repeat: noteRepeatSelect?.value || "none",
@@ -591,7 +634,7 @@ export function initNotesModule(customHooks = {}) {
           id: `note_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           text,
           group,
-          period: notePeriodSelect?.value || "",
+          period: (notePeriodInput?.value || "").trim(),
           dueDate: noteDueDateInput?.value || "",
           reminderAt: reminderVal,
           repeat: noteRepeatSelect?.value || "none",
@@ -615,6 +658,7 @@ export function initNotesModule(customHooks = {}) {
       const target = notesData.find((n) => n.id === id);
       if (!target) return;
       target.done = e.target.checked;
+      if (target.done) ensureNextYearNote(target);
       saveNotesToStorage();
       renderNotesPanel();
     });
@@ -649,6 +693,7 @@ export function initNotesModule(customHooks = {}) {
       const target = notesData.find((n) => n.id === id);
       if (!target) return;
       target.done = e.target.checked;
+      if (target.done) ensureNextYearNote(target);
       saveNotesToStorage();
       renderNotesPanel();
     });
