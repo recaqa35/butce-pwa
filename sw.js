@@ -1,4 +1,4 @@
-const CACHE_NAME = "butce-dynamic-v2";
+const CACHE_NAME = "butce-dynamic-v3";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
@@ -42,7 +42,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Network-First + cache: "no-store" -> Yer imine tıklandığında Ctrl+R gibi doğrudan sunucudan güncel sürümü alır
   event.respondWith(
     fetch(event.request, { cache: "no-store" })
       .then((response) => {

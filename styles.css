@@ -1,6 +1,13 @@
 * {
   box-sizing: border-box;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+  width: 100%;
 }
 
 body {
@@ -8,10 +15,14 @@ body {
   padding: 16px;
   background: #f1f5f9;
   color: #0f172a;
+  overflow-x: hidden;
+  width: 100%;
+  -webkit-overflow-scrolling: touch;
 }
 
 .container {
   max-width: 1380px;
+  width: 100%;
   margin: 0 auto;
 }
 
@@ -24,33 +35,40 @@ body {
 
 .top-btn {
   padding: 10px 16px;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 1px solid #cbd5e1;
   background: #ffffff;
   color: #0f172a;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .top-btn:hover {
   background: #e2e8f0;
 }
 
+.top-btn:active {
+  transform: scale(0.98);
+}
+
 .top-btn.active {
-  background: #1d4ed8;
+  background: linear-gradient(135deg, #1d4ed8, #1e40af);
   color: #ffffff;
   border-color: #1d4ed8;
+  box-shadow: 0 4px 10px rgba(29, 78, 216, 0.25);
 }
 
 .reports-view {
   display: none;
   background: #ffffff;
   border: 1px solid #cbd5e1;
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 20px;
   min-height: calc(100vh - 95px);
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
 }
 
 .reports-view.open {
@@ -86,6 +104,13 @@ body {
   gap: 8px;
 }
 
+.reports-dual-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
 .reports-controls {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)) auto;
@@ -110,32 +135,38 @@ body {
   color: #334155;
 }
 
-.report-field select {
-  padding: 8px 10px;
+.report-field select,
+.report-field input {
+  padding: 9px 10px;
   border-radius: 8px;
   border: 1px solid #cbd5e1;
   background: #ffffff;
   color: #0f172a;
   font-size: 13px;
+  width: 100%;
 }
 
 .report-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
-.primary-btn {
+.primary-btn,
+button.primary {
   padding: 9px 15px;
   border-radius: 8px;
   border: 1px solid #1d4ed8;
-  background: #1d4ed8;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
   color: #ffffff;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.primary-btn:hover {
+.primary-btn:hover,
+button.primary:hover {
   background: #1e40af;
 }
 
@@ -148,6 +179,7 @@ body {
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  transition: all 0.2s ease;
 }
 
 .secondary-btn:hover {
@@ -156,13 +188,16 @@ body {
 
 .report-canvas {
   min-height: 360px;
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .report-empty-state {
   border: 1px dashed #cbd5e1;
   border-radius: 10px;
   background: #f8fafc;
-  min-height: 340px;
+  min-height: 220px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -174,9 +209,9 @@ body {
 
 .report-kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 12px;
-  margin-bottom: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
 }
 
 .report-kpi-box {
@@ -194,7 +229,7 @@ body {
 }
 
 .report-kpi-value {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
   color: #0f172a;
   margin-top: 4px;
@@ -207,6 +242,7 @@ body {
   padding: 14px;
   margin-bottom: 18px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .report-chart-title {
@@ -242,10 +278,12 @@ body {
   display: none;
   background: #ffffff;
   border: 1px solid #cbd5e1;
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 16px;
   margin-bottom: 14px;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+  width: 100%;
+  overflow-x: hidden;
 }
 
 .drawer-card.open {
@@ -256,6 +294,8 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-bottom: 12px;
   padding-bottom: 8px;
   border-bottom: 1px solid #e2e8f0;
@@ -268,8 +308,8 @@ body {
 }
 
 .close-btn {
-  padding: 5px 10px;
-  border-radius: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
   border: 1px solid #cbd5e1;
   background: #f8fafc;
   color: #334155;
@@ -311,6 +351,7 @@ body {
   border: 1px solid #cbd5e1;
   border-radius: 8px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   background: #ffffff;
 }
 
@@ -339,6 +380,7 @@ table.excel-table tr.note-done-row .cell-input {
   font-size: 13px;
   background: #ffffff;
   color: #0f172a;
+  width: 100%;
 }
 
 .kalem-form button[type="submit"] {
@@ -363,7 +405,7 @@ table.excel-table tr.note-done-row .cell-input {
 .draft-sub-box {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 10px 12px;
   margin-bottom: 14px;
 }
@@ -372,6 +414,7 @@ table.excel-table tr.note-done-row .cell-input {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 8px;
   font-size: 13px;
@@ -392,14 +435,14 @@ table.excel-table tr.note-done-row .cell-input {
 }
 
 .draft-sub-row input {
-  padding: 7px 9px;
+  padding: 8px 10px;
   border-radius: 7px;
   border: 1px solid #cbd5e1;
   font-size: 13px;
   background: #ffffff;
+  width: 100%;
 }
 
-/* Hesap Kalemi Listesi: Kredi Kartları tablosuyla tam uyumlu Excel tablo görünümü */
 #panel-hesap .kalem-list,
 #panel-hesap #kalemMasterList {
   display: block;
@@ -420,64 +463,30 @@ table.excel-table tr.note-done-row .cell-input {
   border-collapse: collapse;
 }
 
-.kalem-row-item {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  background: #f8fafc;
-  font-size: 13px;
-}
-
-.kalem-row-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.kalem-sub-preview {
-  border-top: 1px dashed #cbd5e1;
-  padding-top: 6px;
-  font-size: 12px;
-  color: #334155;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.row-actions {
-  display: flex;
-  gap: 5px;
-  flex-shrink: 0;
-}
-
 .edit-btn {
-  padding: 4px 8px;
+  padding: 5px 9px;
   border-radius: 6px;
   border: 1px solid #bfdbfe;
   background: #eff6ff;
   color: #1d4ed8;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .del-btn {
-  padding: 4px 8px;
+  padding: 5px 9px;
   border-radius: 6px;
   border: 1px solid #fecaca;
   background: #fef2f2;
   color: #b91c1c;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .small-btn {
-  padding: 5px 10px;
+  padding: 6px 10px;
   border-radius: 6px;
   border: 1px solid #cbd5e1;
   background: #ffffff;
@@ -489,9 +498,9 @@ table.excel-table tr.note-done-row .cell-input {
 
 .badge {
   display: inline-block;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
-  padding: 2px 6px;
+  padding: 2px 7px;
   border-radius: 999px;
   background: #e2e8f0;
   color: #334155;
@@ -499,7 +508,7 @@ table.excel-table tr.note-done-row .cell-input {
 }
 
 .item-meta {
-  font-size: 11px;
+  font-size: 12px;
   color: #475569;
   margin-top: 2px;
 }
@@ -535,7 +544,7 @@ table.excel-table tr.note-done-row .cell-input {
 
 .cc-expense-form {
   display: grid;
-  grid-template-columns: 2fr repeat(3, minmax(120px, 1fr)) auto;
+  grid-template-columns: 2fr repeat(4, minmax(110px, 1fr)) auto auto;
   gap: 10px;
   margin-bottom: 12px;
   align-items: center;
@@ -547,6 +556,7 @@ table.excel-table tr.note-done-row .cell-input {
   border-radius: 8px;
   border: 1px solid #cbd5e1;
   font-size: 13px;
+  width: 100%;
 }
 
 .cc-expense-form button[type="submit"] {
@@ -604,9 +614,10 @@ table.excel-table tr.note-done-row .cell-input {
   gap: 12px;
   background: #ffffff;
   border: 1px solid #cbd5e1;
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 12px 16px;
   margin-bottom: 16px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
 }
 
 .period-control {
@@ -698,10 +709,12 @@ table.excel-table tr.note-done-row .cell-input {
 .panel {
   background: #ffffff;
   border: 1px solid #cbd5e1;
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 16px;
   min-height: 420px;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05);
+  width: 100%;
+  overflow-x: hidden;
 }
 
 .panel-spaced {
@@ -719,10 +732,14 @@ table.excel-table tr.note-done-row .cell-input {
 
 .sheet-frame {
   border: 1px solid #cbd5e1;
-  border-radius: 8px;
+  border-radius: 10px;
   overflow-x: auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background: #ffffff;
   min-height: 350px;
+  width: 100%;
+  max-width: 100%;
 }
 
 .sheet-frame-compact {
@@ -748,7 +765,7 @@ table.excel-table {
 table.excel-table th,
 table.excel-table td {
   border: 1px solid #cbd5e1;
-  padding: 7px 8px;
+  padding: 8px;
   text-align: left;
   vertical-align: middle;
 }
@@ -792,7 +809,7 @@ table.excel-table tbody tr.unpaid-expense-row .paid-box {
 }
 
 .child-indent {
-  padding-left: 20px;
+  padding-left: 16px;
   color: #334155;
   display: flex;
   align-items: center;
@@ -801,9 +818,9 @@ table.excel-table tbody tr.unpaid-expense-row .paid-box {
 
 .cell-input {
   width: 100%;
-  padding: 5px 7px;
+  padding: 6px 8px;
   border: 1px solid #cbd5e1;
-  border-radius: 5px;
+  border-radius: 6px;
   font-size: 13px;
   background: #ffffff;
   color: #0f172a;
@@ -817,15 +834,15 @@ table.excel-table tbody tr.unpaid-expense-row .paid-box {
 
 .cell-input.num {
   text-align: right;
-  min-width: 95px;
+  min-width: 90px;
 }
 
 .cell-input.desc {
-  min-width: 140px;
+  min-width: 130px;
 }
 
 .cell-input.date {
-  min-width: 132px;
+  min-width: 128px;
 }
 
 .paid-box {
@@ -839,8 +856,8 @@ table.excel-table tbody tr.unpaid-expense-row .paid-box {
 }
 
 .paid-box input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   cursor: pointer;
 }
 
@@ -865,201 +882,7 @@ table.excel-table tbody tr.unpaid-expense-row .paid-box {
   color: #b91c1c;
 }
 
-@media (max-width: 900px) {
-  .main-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .cc-expense-form,
-  .draft-sub-row,
-  .note-form,
-  .reports-controls {
-    grid-template-columns: 1fr;
-  }
-}
-
-
-/* MAAS-EKLENTI-START */
-.maas-view-section {
-  padding: 12px 16px 28px 16px;
-  max-width: 1440px;
-  margin: 0 auto;
-}
-.maas-view-card {
-  background: #ffffff;
-  border: 1px solid #dbe4f0;
-  border-radius: 10px;
-  padding: 16px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-}
-.maas-view-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-.maas-view-title-wrap {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.maas-view-head h2 {
-  margin: 0;
-  font-size: 18px;
-  color: #0f172a;
-}
-.maas-sync-badge {
-  font-size: 12px;
-  font-weight: 600;
-  color: #15803d;
-  background: #dcfce7;
-  border: 1px solid #bbf7d0;
-  padding: 3px 9px;
-  border-radius: 999px;
-}
-.maas-primary-btn {
-  background: #2563eb;
-  color: #ffffff;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.maas-primary-btn:hover {
-  background: #1d4ed8;
-}
-.maas-modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.48);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-}
-.maas-modal[hidden],
-.maas-view-section[hidden] {
-  display: none !important;
-}
-.maas-modal-card {
-  background: #ffffff;
-  color: #0f172a;
-  width: min(740px, 94vw);
-  border-radius: 8px;
-  padding: 18px 20px;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.25);
-}
-.maas-modal-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 14px;
-  border-bottom: 1px solid #e2e8f0;
-  padding-bottom: 8px;
-}
-.maas-modal-head h3 {
-  margin: 0;
-  font-size: 17px;
-}
-.maas-close-btn {
-  border: 1px solid #cbd5e1;
-  background: #f8fafc;
-  border-radius: 4px;
-  padding: 4px 9px;
-  cursor: pointer;
-}
-.maas-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-  gap: 12px;
-}
-.maas-grid label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 13px;
-  font-weight: 600;
-}
-.maas-grid input {
-  padding: 7px 9px;
-  border: 1px solid #cbd5e1;
-  border-radius: 4px;
-  font-size: 14px;
-}
-.maas-grid input[readonly] {
-  background: #f1f5f9;
-  font-weight: 700;
-  color: #0f172a;
-}
-.maas-actions {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 6px;
-}
-.maas-cancel-btn {
-  background: #f1f5f9;
-  color: #334155;
-  border: 1px solid #cbd5e1;
-  padding: 8px 14px;
-  border-radius: 4px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.maas-save-btn {
-  background: #16a34a;
-  color: #ffffff;
-  border: none;
-  padding: 8px 18px;
-  border-radius: 4px;
-  font-weight: 600;
-  cursor: pointer;
-}
-#maasExcelTablosu th,
-#maasExcelTablosu td {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-#maasExcelTablosu th:first-child,
-#maasExcelTablosu td:first-child {
-  text-align: left;
-}
-#maasExcelTablosu th:last-child,
-#maasExcelTablosu td:last-child {
-  text-align: center;
-}
-#maasExcelTablosu tfoot td {
-  font-weight: 700;
-  background: #f1f5f9;
-}
-.maas-sil-btn {
-  background: #fee2e2;
-  color: #b91c1c;
-  border: 1px solid #fecaca;
-  border-radius: 3px;
-  padding: 2px 8px;
-  cursor: pointer;
-  font-size: 12px;
-}
-.maas-bos-satir {
-  text-align: center !important;
-  color: #64748b;
-  padding: 18px !important;
-}
-/* MAAS-EKLENTI-END */
 /* Listeleme ve Raporlama Buton & Matris Stilleri */
-.report-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .list-action-btn {
   border-color: #0f766e;
   color: #0f766e;
@@ -1074,6 +897,8 @@ table.excel-table tbody tr.unpaid-expense-row .paid-box {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   margin: 14px 0 8px;
   padding-bottom: 6px;
   border-bottom: 1px solid #e2e8f0;
@@ -1088,6 +913,7 @@ table.excel-table tbody tr.unpaid-expense-row .paid-box {
 
 .matrix-scroll {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   width: 100%;
 }
 
@@ -1124,7 +950,6 @@ table.excel-table tbody tr.unpaid-expense-row .paid-box {
   border-top: 2px solid #cbd5e1;
 }
 
-
 /* Uygulama Giriş Şifresi Ekranı */
 .app-lock-overlay {
   position: fixed;
@@ -1141,14 +966,14 @@ table.excel-table tbody tr.unpaid-expense-row .paid-box {
   background: #ffffff;
   color: #0f172a;
   width: min(380px, 100%);
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 28px 24px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
   text-align: center;
 }
 
 .app-lock-icon {
-  font-size: 36px;
+  font-size: 38px;
   margin-bottom: 8px;
 }
 
@@ -1173,10 +998,10 @@ table.excel-table tbody tr.unpaid-expense-row .paid-box {
 
 .app-lock-input {
   width: 100%;
-  padding: 10px 12px;
-  font-size: 15px;
+  padding: 12px 14px;
+  font-size: 16px;
   border: 1px solid #cbd5e1;
-  border-radius: 8px;
+  border-radius: 10px;
   outline: none;
   box-sizing: border-box;
 }
@@ -1195,9 +1020,176 @@ table.excel-table tbody tr.unpaid-expense-row .paid-box {
 
 .app-lock-btn {
   width: 100%;
-  padding: 10px 14px;
+  padding: 12px 14px;
   font-size: 15px;
   font-weight: 600;
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
+}
+
+/* Mobil İyileştirme: Şık kaydırma çubukları */
+.top-actions::-webkit-scrollbar,
+.sheet-frame::-webkit-scrollbar,
+.matrix-scroll::-webkit-scrollbar {
+  height: 5px;
+  width: 5px;
+}
+
+.top-actions::-webkit-scrollbar-thumb,
+.sheet-frame::-webkit-scrollbar-thumb,
+.matrix-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+/* =====================================================
+   TELEFON EKRANI TAM UYUM (Samsung M32 & tüm mobil)
+   ===================================================== */
+@media (max-width: 900px) {
+  body {
+    padding: 8px 8px 24px 8px;
+  }
+
+  /* Üst menü tek satırda sağa-sola akıcı kaydırılabilir şık uygulama çubuğu */
+  .top-actions {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    gap: 8px;
+    padding: 4px 2px 8px 2px;
+    margin-bottom: 10px;
+  }
+
+  .top-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 9px 14px;
+    font-size: 13px;
+    border-radius: 999px;
+  }
+
+  .main-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .panel,
+  .drawer-card,
+  .reports-view {
+    padding: 12px;
+    border-radius: 12px;
+    min-height: auto;
+  }
+
+  .panel-title {
+    font-size: 15.5px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+  }
+
+  .period-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px 12px;
+    gap: 10px;
+    border-radius: 12px;
+  }
+
+  .period-control {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .period-control label,
+  .period-control select {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .drive-mini {
+    width: 100%;
+    justify-content: space-between;
+    font-size: 12px;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 8px;
+  }
+
+  .drive-btn {
+    flex: 1 1 auto;
+    text-align: center;
+    padding: 8px 10px;
+  }
+
+  .cc-top-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cc-top-row input,
+  .cc-top-row select,
+  .cc-top-row button {
+    width: 100%;
+  }
+
+  .cc-expense-form,
+  .draft-sub-row,
+  .note-form,
+  .reports-controls,
+  .reports-dual-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .kalem-form {
+    grid-template-columns: 1fr;
+  }
+
+  /* Excel tabloları telefon ekranında taşma yapmadan kendi içinde kaydırılır */
+  .sheet-frame {
+    min-height: auto;
+    max-height: 70vh;
+    overflow-x: auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 10px;
+  }
+
+  table.excel-table {
+    font-size: 12.5px;
+    min-width: 520px;
+  }
+
+  table.excel-table th,
+  table.excel-table td {
+    padding: 7px 6px;
+  }
+
+  /* iOS / Android input zoom engellemek için 16px veya rahat dokunma yüksekliği */
+  input[type="text"],
+  input[type="number"],
+  input[type="password"],
+  input[type="date"],
+  input[type="month"],
+  input[type="search"],
+  select,
+  textarea {
+    font-size: 15px !important;
+  }
+
+  .cell-input {
+    padding: 7px 8px;
+  }
+
+  /* Tüm modallar telefondan dışarı taşmasın */
+  div[id$="Modal"] > div {
+    width: 94vw !important;
+    max-width: 94vw !important;
+    max-height: 88vh !important;
+    overflow-y: auto !important;
+    padding: 14px !important;
+    border-radius: 12px !important;
+  }
 }
