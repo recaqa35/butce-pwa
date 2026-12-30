@@ -620,32 +620,72 @@ input[type="datetime-local"], input[type="password"], input[type="search"], sele
 
 
 /* =========================================================
-   v3.06 DÜZENLEMELERİ: Grup Renkleri, Ödenmemiş Kırmızı, Mobil Modal
+   v3.08 DÜZENLEMELERİ: Ana Kalem & Alt Kalem Şık Ayrımı, Ödenmemiş Kırmızı, Mobil Modal
    ========================================================= */
 
-/* Ana Sayfa Gelir / Gider üst grup (ana satır) zemin renkleri */
-#expenseTableBody tr:not(.summary-row):not(.paid-summary):not(.rem-summary):not(.profit-row):not(.loss-row):not(.unpaid-expense-row).parent-group-row td,
-#expenseTableBody tr:not(.summary-row):not(.paid-summary):not(.rem-summary):not(.profit-row):not(.loss-row):not(.unpaid-expense-row) td,
-.parent-group-row td {
-  background: #e0e7ff !important;
+/* GİDER TABLOSU: Ana Kalem (Kira, Aidat, Su, Elektrik...) */
+#expenseTableBody tr.parent-group-row td {
+  background: linear-gradient(90deg, #dde6ff 0%, #eef2ff 100%) !important;
   color: #1e1b4b;
   font-weight: 700;
-  border-top: 1.5px solid #a5b4fc;
+  border-top: 2px solid #818cf8 !important;
+  border-bottom: 1px solid #c7d2fe !important;
 }
 
-#incomeTableBody tr:not(.summary-row):not(.paid-summary):not(.rem-summary):not(.profit-row):not(.loss-row).parent-group-row td,
-#incomeTableBody tr:not(.summary-row):not(.paid-summary):not(.rem-summary):not(.profit-row):not(.loss-row) td {
-  background: #ccfbf1 !important;
+#expenseTableBody tr.parent-group-row td:first-child {
+  border-left: 4px solid #4f46e5 !important;
+  padding-left: 10px;
+}
+
+/* GİDER TABLOSU: Alt Kalem (Ev Kirası, Dükkan Kirası...) */
+#expenseTableBody tr.child-group-row td {
+  background: #f8fafc !important;
+  color: #334155;
+  font-weight: 500;
+  border-top: 1px dashed #cbd5e1 !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+#expenseTableBody tr.child-group-row td:first-child {
+  border-left: 4px solid #c7d2fe !important;
+}
+
+/* GELİR TABLOSU: Ana Kalem (Maaş, Kira, Pazar...) */
+#incomeTableBody tr.parent-group-row td {
+  background: linear-gradient(90deg, #ccfbf1 0%, #ecfdf5 100%) !important;
   color: #134e4a;
   font-weight: 700;
-  border-top: 1.5px solid #5eead4;
+  border-top: 2px solid #2dd4bf !important;
+  border-bottom: 1px solid #99f6e4 !important;
 }
 
-/* Ödenmemiş olan bölümlerin zemin rengi kırmızı */
+#incomeTableBody tr.parent-group-row td:first-child {
+  border-left: 4px solid #0d9488 !important;
+  padding-left: 10px;
+}
+
+/* GELİR TABLOSU: Alt Kalem (Kastamonu D:1, 1. Hafta...) */
+#incomeTableBody tr.child-group-row td {
+  background: #f8fdfa !important;
+  color: #334155;
+  font-weight: 500;
+  border-top: 1px dashed #cbd5e1 !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+#incomeTableBody tr.child-group-row td:first-child {
+  border-left: 4px solid #99f6e4 !important;
+}
+
+/* Ödenmemiş olan satırların zemin rengi kırmızı */
 .excel-table tr.unpaid-expense-row td,
 tr.unpaid-expense-row td {
   background: #fee2e2 !important;
-  color: #7f1d1d;
+  color: #7f1d1d !important;
+}
+
+.excel-table tr.unpaid-expense-row td:first-child {
+  border-left: 4px solid #dc2626 !important;
 }
 
 .excel-table tr.unpaid-expense-row td .cell-input {

@@ -847,7 +847,7 @@
   
   <script>
     (function () {
-      const CURRENT_APP_VERSION = "3.07";
+      const CURRENT_APP_VERSION = "3.08";
       const PWD_RESET_FLAG = "butce_force_pwd_reset_on_update";
       const DISMISSED_VER_KEY = "butce_dismissed_update_version";
       const INSTALLED_VER_KEY = "butce_installed_version";
@@ -1094,6 +1094,47 @@
       if (notesTbody) {
         notesObs.observe(notesTbody, { childList: true });
       }
+
+      // --- 4. ANA KALEM / ALT KALEM SINIF ETİKETLEME (Debounced, döngüsüz) ---
+      function tagParentChildRows(tbody) {
+        if (!tbody) return;
+        const rows = tbody.querySelectorAll("tr");
+        rows.forEach((tr) => {
+          if (
+            tr.classList.contains("summary-row") ||
+            tr.classList.contains("paid-summary") ||
+            tr.classList.contains("rem-summary") ||
+            tr.classList.contains("profit-row") ||
+            tr.classList.contains("loss-row")
+          ) {
+            return;
+          }
+          const isChild = Boolean(tr.querySelector(".child-indent"));
+          if (isChild) {
+            if (!tr.classList.contains("child-group-row")) {
+              tr.classList.add("child-group-row");
+              tr.classList.remove("parent-group-row");
+            }
+          } else {
+            if (!tr.classList.contains("parent-group-row")) {
+              tr.classList.add("parent-group-row");
+              tr.classList.remove("child-group-row");
+            }
+          }
+        });
+      }
+
+      ["expenseTableBody", "incomeTableBody"].forEach((id) => {
+        const tb = document.getElementById(id);
+        if (!tb) return;
+        let tTimer = null;
+        const obs = new MutationObserver(() => {
+          clearTimeout(tTimer);
+          tTimer = setTimeout(() => tagParentChildRows(tb), 50);
+        });
+        obs.observe(tb, { childList: true });
+        tagParentChildRows(tb);
+      });
     })();
   </script>
   <script type="module" src="./app.js"></script>

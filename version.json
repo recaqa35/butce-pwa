@@ -1,5 +1,5 @@
 {
-  "version": "3.07",
+  "version": "3.08",
   "releasedAt": "2026-12-31",
-  "note": "Giriş ekranı donma/kilit hatası (MutationObserver döngüsü) ve :has() seçici düzeltmesi"
+  "note": "Ana kalem ve alt kalemler için şık renk tonu ve sol/üst çerçeve ayrımı"
 }
