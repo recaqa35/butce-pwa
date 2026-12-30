@@ -1,5 +1,5 @@
 {
-  "version": "3.05",
-  "releasedAt": "2026-12-30",
-  "note": "Güncelleme sonrası şifre kilidi bozulma ve banner kalıcı gizleme düzeltmesi"
+  "version": "3.06",
+  "releasedAt": "2026-12-31",
+  "note": "Notlar dönem sıralaması, tek aktif sekme görünürlüğü, grup ve ödenmemiş kırmızı renkler, mobil not detay modalı ve giriş öncesi güncelleme akışı"
 }

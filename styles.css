@@ -617,3 +617,81 @@ input[type="datetime-local"], input[type="password"], input[type="search"], sele
 
   .excel-table:not(.home-responsive-table) { min-width: 520px; }
 }
+
+
+/* =========================================================
+   v3.06 DÜZENLEMELERİ: Grup Renkleri, Ödenmemiş Kırmızı, Mobil Modal
+   ========================================================= */
+
+/* Ana Sayfa Gelir / Gider üst grup (ana satır) zemin renkleri */
+#expenseTableBody tr:not(.summary-row):not(.paid-summary):not(.rem-summary):not(.profit-row):not(.loss-row):not(.unpaid-expense-row).parent-group-row td,
+#expenseTableBody tr:not(.summary-row):not(.paid-summary):not(.rem-summary):not(.profit-row):not(.loss-row):not(.unpaid-expense-row):has(strong) td,
+.parent-group-row td {
+  background: #e0e7ff !important;
+  color: #1e1b4b;
+  font-weight: 700;
+  border-top: 1.5px solid #a5b4fc;
+}
+
+#incomeTableBody tr:not(.summary-row):not(.paid-summary):not(.rem-summary):not(.profit-row):not(.loss-row).parent-group-row td,
+#incomeTableBody tr:not(.summary-row):not(.paid-summary):not(.rem-summary):not(.profit-row):not(.loss-row):has(strong) td {
+  background: #ccfbf1 !important;
+  color: #134e4a;
+  font-weight: 700;
+  border-top: 1.5px solid #5eead4;
+}
+
+/* Ödenmemiş olan bölümlerin zemin rengi kırmızı */
+.excel-table tr.unpaid-expense-row td,
+tr.unpaid-expense-row td {
+  background: #fee2e2 !important;
+  color: #7f1d1d;
+}
+
+.excel-table tr.unpaid-expense-row td .cell-input {
+  background: #fff5f5;
+  border-color: #fca5a5;
+}
+
+/* Telefonda Not Ayrıntı Modalı ekrana tam sığsın, taşmasın */
+#normalNotDetayModal > div {
+  width: min(620px, calc(100vw - 20px)) !important;
+  max-width: calc(100vw - 20px) !important;
+  max-height: 85vh !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding: 14px 14px !important;
+  box-sizing: border-box !important;
+}
+
+#normalNotDetayIcerik,
+#normalNotDetayIcerik * {
+  max-width: 100% !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
+  white-space: normal !important;
+  box-sizing: border-box !important;
+}
+
+/* Güncelleme bannerı giriş ekranının üstünde net görünsün */
+.update-banner {
+  z-index: 1000001 !important;
+}
+
+@media (max-width: 768px) {
+  #normalNotDetayModal {
+    padding: 10px !important;
+    align-items: center !important;
+  }
+  #normalNotDetayModal > div {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 86vh !important;
+    border-radius: 12px !important;
+    font-size: 13.5px !important;
+  }
+  #normalNotDetayIcerik {
+    font-size: 13px !important;
+    line-height: 1.45 !important;
+  }
+}

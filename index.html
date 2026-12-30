@@ -847,7 +847,7 @@
   
   <script>
     (function () {
-      const CURRENT_APP_VERSION = "3.05";
+      const CURRENT_APP_VERSION = "3.06";
       const PWD_RESET_FLAG = "butce_force_pwd_reset_on_update";
       const DISMISSED_VER_KEY = "butce_dismissed_update_version";
       const INSTALLED_VER_KEY = "butce_installed_version";
@@ -856,14 +856,14 @@
       const btnApply = document.getElementById("btnApplyUpdate");
       const lockOverlay = document.getElementById("appLockOverlay");
       const mainContainer = document.getElementById("mainAppContainer");
-      const lockTitle = document.getElementById("appLockTitle");
-      const lockSubtitle = document.getElementById("appLockSubtitle");
-      const lockForm = document.getElementById("appLockForm");
-      const lockInput = document.getElementById("appLockInput");
-      const lockConfirm = document.getElementById("appLockConfirmInput");
-      const lockError = document.getElementById("appLockError");
       const changePwdModal = document.getElementById("changePasswordModal");
       const changePwdForm = document.getElementById("changePasswordForm");
+      const homeDashboard = document.getElementById("homeDashboard");
+      const reportsView = document.getElementById("reportsView");
+      const budgetWorkspace = document.getElementById("budgetWorkspace");
+      const drawerCards = Array.from(document.querySelectorAll(".drawer-card"));
+      const topActions = document.querySelector(".top-actions");
+
       let waitingWorker = null;
 
       function hideUpdateBanner() {
@@ -899,22 +899,102 @@
         if (banner) banner.style.display = "flex";
       }
 
-      // 1) "Güncelle ve Yeniden Başlat" tıklandığında:
-      // Şifreyi SİLMEYİZ (app.js'in şifre kontrolünü bozmamak için);
-      // sadece yenileme sonrası "Şifre Değiştir" modalını açmak için flag bırakırız.
+      // --- 1. TEK BÖLÜM GÖRÜNÜRLÜĞÜ (Ana Sayfa / Hesap Kalemi / Kartlar / Notlar / Maaş / Raporlama) ---
+      function setActiveTopButton(targetBtn) {
+        if (!topActions || !targetBtn) return;
+        const selectableIds = ["btnGoHome", "btnOpenReports"];
+        topActions.querySelectorAll(".top-btn").forEach((b) => {
+          if (b.hasAttribute("data-panel") || selectableIds.includes(b.id)) {
+            b.classList.remove("active");
+            b.setAttribute("aria-selected", "false");
+          }
+        });
+        targetBtn.classList.add("active");
+        targetBtn.setAttribute("aria-selected", "true");
+      }
+
+      function showOnlyHome() {
+        if (reportsView) {
+          reportsView.classList.remove("open");
+          reportsView.style.display = "none";
+        }
+        if (budgetWorkspace) budgetWorkspace.style.display = "block";
+        drawerCards.forEach((card) => {
+          card.classList.remove("open");
+          card.style.display = "none";
+        });
+        if (homeDashboard) homeDashboard.style.display = "block";
+        const btnHome = document.getElementById("btnGoHome");
+        setActiveTopButton(btnHome);
+      }
+
+      function showOnlyPanel(panelId, clickedBtn) {
+        if (reportsView) {
+          reportsView.classList.remove("open");
+          reportsView.style.display = "none";
+        }
+        if (budgetWorkspace) budgetWorkspace.style.display = "block";
+        if (homeDashboard) homeDashboard.style.display = "none";
+        drawerCards.forEach((card) => {
+          if (card.id === panelId) {
+            card.classList.add("open");
+            card.style.display = "block";
+          } else {
+            card.classList.remove("open");
+            card.style.display = "none";
+          }
+        });
+        if (clickedBtn) setActiveTopButton(clickedBtn);
+      }
+
+      function showOnlyReports() {
+        if (homeDashboard) homeDashboard.style.display = "none";
+        drawerCards.forEach((card) => {
+          card.classList.remove("open");
+          card.style.display = "none";
+        });
+        if (budgetWorkspace) budgetWorkspace.style.display = "none";
+        if (reportsView) {
+          reportsView.classList.add("open");
+          reportsView.style.display = "block";
+        }
+        const btnReports = document.getElementById("btnOpenReports");
+        setActiveTopButton(btnReports);
+      }
+
+      // Uygulama ilk açıldığında Ana Sayfa açık olsun
+      showOnlyHome();
+
+      document.addEventListener("click", (e) => {
+        const homeReturn = e.target.closest("[data-go-home], #btnGoHome, #btnBackToBudget");
+        if (homeReturn) {
+          setTimeout(showOnlyHome, 0);
+          return;
+        }
+        const panelBtn = e.target.closest(".top-btn[data-panel]");
+        if (panelBtn) {
+          const panelId = panelBtn.getAttribute("data-panel");
+          setTimeout(() => showOnlyPanel(panelId, panelBtn), 0);
+          return;
+        }
+        const reportsBtn = e.target.closest("#btnOpenReports");
+        if (reportsBtn) {
+          setTimeout(showOnlyReports, 0);
+          return;
+        }
+      }, true);
+
+      // --- 2. GÜNCELLEME UYARISI (GİRİŞ EKRANINDA) & ŞİFRE DEĞİŞTİRME AKIŞI ---
       if (btnApply) {
         btnApply.addEventListener("click", () => {
           localStorage.setItem(PWD_RESET_FLAG, "1");
           hideUpdateBanner();
-
           if (waitingWorker) {
             waitingWorker.postMessage({ type: "SKIP_WAITING" });
           }
-
           const reloadApp = () => {
             window.location.replace(window.location.pathname + "?v=" + CURRENT_APP_VERSION + "&t=" + Date.now());
           };
-
           if ("caches" in window) {
             caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).finally(reloadApp);
           } else {
@@ -923,26 +1003,27 @@
         });
       }
 
-      // 2) Şifre Değiştirme Modalı başarıyla gönderildiğinde banner'ı kalıcı gizle
       if (changePwdForm) {
         changePwdForm.addEventListener("submit", () => {
           setTimeout(() => {
             if (changePwdModal && changePwdModal.style.display === "none") {
               markVersionHandled(CURRENT_APP_VERSION);
+              showOnlyHome();
             }
           }, 250);
         });
       }
 
-      // Kilit ekranında kullanıcı normal şifresini girip uygulamayı açtığında,
-      // eğer güncelleme sonrası şifre değiştirme bekleniyorsa otomatik "Şifre Değiştir" modalını aç.
+      // Giriş yapıldığında (kilit ekranı kalktığında) eğer güncelleme sonrası şifre değiştirme bekleniyorsa modalı aç
       if (lockOverlay && mainContainer) {
         const obs = new MutationObserver(() => {
           const isUnlocked = mainContainer.style.display !== "none" && lockOverlay.style.display === "none";
-          if (isUnlocked && localStorage.getItem(PWD_RESET_FLAG) === "1") {
-            hideUpdateBanner();
-            if (changePwdModal) {
-              changePwdModal.style.display = "flex";
+          if (isUnlocked) {
+            if (localStorage.getItem(PWD_RESET_FLAG) === "1") {
+              hideUpdateBanner();
+              if (changePwdModal) {
+                changePwdModal.style.display = "flex";
+              }
             }
           }
         });
@@ -950,7 +1031,6 @@
         obs.observe(lockOverlay, { attributes: true, attributeFilter: ["style"] });
       }
 
-      // Eğer sayfa zaten açık durumdaysa (reset flag set edildiyse) banner'ı gizle
       if (localStorage.getItem(PWD_RESET_FLAG) === "1") {
         hideUpdateBanner();
       }
@@ -996,24 +1076,29 @@
       checkRemoteVersion();
       setInterval(checkRemoteVersion, 60000);
 
-      // Tek aktif üst buton garantisi
-      const topActions = document.querySelector(".top-actions");
-      if (topActions) {
-        topActions.addEventListener("click", (e) => {
-          const btn = e.target.closest(".top-btn");
-          if (!btn) return;
-          const selectableIds = ["btnGoHome", "btnOpenReports"];
-          const isSelectable = btn.hasAttribute("data-panel") || selectableIds.includes(btn.id);
-          if (!isSelectable) return;
-          topActions.querySelectorAll(".top-btn").forEach((b) => {
-            if (b.hasAttribute("data-panel") || selectableIds.includes(b.id)) {
-              b.classList.remove("active");
-              b.setAttribute("aria-selected", "false");
-            }
-          });
-          btn.classList.add("active");
-          btn.setAttribute("aria-selected", "true");
-        }, true);
+      // --- 3. NOTLAR BÖLÜMÜNDE DÖNEME GÖRE OTOMATİK SIRALAMA ---
+      const notesTbody = document.getElementById("notesTableBody");
+      let isSortingNotes = false;
+      function sortNotesByPeriod() {
+        if (!notesTbody || isSortingNotes) return;
+        const rows = Array.from(notesTbody.querySelectorAll("tr"));
+        if (rows.length <= 1) return;
+        isSortingNotes = true;
+        rows.sort((a, b) => {
+          const pA = (a.children[3] ? a.children[3].textContent : "").trim();
+          const pB = (b.children[3] ? b.children[3].textContent : "").trim();
+          const emptyA = !pA || pA.toLowerCase().includes("genel") || pA === "-";
+          const emptyB = !pB || pB.toLowerCase().includes("genel") || pB === "-";
+          if (emptyA && !emptyB) return 1;
+          if (!emptyA && emptyB) return -1;
+          return pA.localeCompare(pB, "tr");
+        });
+        rows.forEach((r) => notesTbody.appendChild(r));
+        isSortingNotes = false;
+      }
+      if (notesTbody) {
+        const notesObs = new MutationObserver(() => sortNotesByPeriod());
+        notesObs.observe(notesTbody, { childList: true });
       }
     })();
   </script>
