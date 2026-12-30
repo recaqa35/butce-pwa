@@ -1,5 +1,5 @@
 {
-  "version": "3.04",
+  "version": "3.05",
   "releasedAt": "2026-12-30",
-  "note": "Güncelleme sonrası şifre belirleme ekranına yönlendirme ve banner gizleme düzeltmesi"
+  "note": "Güncelleme sonrası şifre kilidi bozulma ve banner kalıcı gizleme düzeltmesi"
 }
