@@ -844,6 +844,88 @@
     </div>
   </div>
 
+  
+  <script>
+    (function () {
+      const CURRENT_APP_VERSION = "3.03";
+      const banner = document.getElementById("updateBanner");
+      const btnApply = document.getElementById("btnApplyUpdate");
+      let waitingWorker = null;
+
+      function showUpdateBanner(worker) {
+        waitingWorker = worker || null;
+        if (banner) banner.style.display = "flex";
+      }
+
+      if (btnApply) {
+        btnApply.addEventListener("click", () => {
+          localStorage.setItem("butce_force_pwd_reset_on_update", "1");
+          if (waitingWorker) {
+            waitingWorker.postMessage({ type: "SKIP_WAITING" });
+          }
+          if ("caches" in window) {
+            caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).finally(() => {
+              window.location.reload();
+            });
+          } else {
+            window.location.reload();
+          }
+        });
+      }
+
+      async function checkRemoteVersion() {
+        try {
+          const res = await fetch("./version.json?t=" + Date.now(), { cache: "no-store" });
+          if (!res.ok) return;
+          const data = await res.json();
+          const remoteVer = String(data && data.version ? data.version : "").trim();
+          if (remoteVer && remoteVer !== CURRENT_APP_VERSION) {
+            showUpdateBanner(null);
+          }
+        } catch (_) {}
+      }
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js?v=" + CURRENT_APP_VERSION).then((reg) => {
+          reg.update().catch(() => {});
+          if (reg.waiting) showUpdateBanner(reg.waiting);
+          reg.addEventListener("updatefound", () => {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener("statechange", () => {
+              if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+                showUpdateBanner(newWorker);
+              }
+            });
+          });
+        }).catch(() => {});
+      }
+
+      checkRemoteVersion();
+      setInterval(checkRemoteVersion, 60000);
+
+      // Tek aktif üst buton garantisi
+      const topActions = document.querySelector(".top-actions");
+      if (topActions) {
+        topActions.addEventListener("click", (e) => {
+          const btn = e.target.closest(".top-btn");
+          if (!btn) return;
+          const selectableIds = ["btnGoHome", "btnOpenReports"];
+          const isSelectable = btn.hasAttribute("data-panel") || selectableIds.includes(btn.id);
+          if (!isSelectable) return;
+          topActions.querySelectorAll(".top-btn").forEach((b) => {
+            if (b.hasAttribute("data-panel") || selectableIds.includes(b.id)) {
+              b.classList.remove("active");
+              b.setAttribute("aria-selected", "false");
+            }
+          });
+          btn.classList.add("active");
+          btn.setAttribute("aria-selected", "true");
+        }, true);
+      }
+    })();
+  </script>
+
   <script type="module" src="./app.js"></script>
 </body>
 </html>
