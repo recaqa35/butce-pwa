@@ -1,5 +1,5 @@
 {
-  "version": "3.06",
+  "version": "3.07",
   "releasedAt": "2026-12-31",
-  "note": "Notlar dönem sıralaması, tek aktif sekme görünürlüğü, grup ve ödenmemiş kırmızı renkler, mobil not detay modalı ve giriş öncesi güncelleme akışı"
+  "note": "Giriş ekranı donma/kilit hatası (MutationObserver döngüsü) ve :has() seçici düzeltmesi"
 }

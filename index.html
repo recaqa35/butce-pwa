@@ -847,15 +847,13 @@
   
   <script>
     (function () {
-      const CURRENT_APP_VERSION = "3.06";
+      const CURRENT_APP_VERSION = "3.07";
       const PWD_RESET_FLAG = "butce_force_pwd_reset_on_update";
       const DISMISSED_VER_KEY = "butce_dismissed_update_version";
       const INSTALLED_VER_KEY = "butce_installed_version";
 
       const banner = document.getElementById("updateBanner");
       const btnApply = document.getElementById("btnApplyUpdate");
-      const lockOverlay = document.getElementById("appLockOverlay");
-      const mainContainer = document.getElementById("mainAppContainer");
       const changePwdModal = document.getElementById("changePasswordModal");
       const changePwdForm = document.getElementById("changePasswordForm");
       const homeDashboard = document.getElementById("homeDashboard");
@@ -899,7 +897,7 @@
         if (banner) banner.style.display = "flex";
       }
 
-      // --- 1. TEK BÖLÜM GÖRÜNÜRLÜĞÜ (Ana Sayfa / Hesap Kalemi / Kartlar / Notlar / Maaş / Raporlama) ---
+      // --- 1. TEK BÖLÜM GÖRÜNÜRLÜĞÜ (sadece kullanıcı tıkladığında çalışır) ---
       function setActiveTopButton(targetBtn) {
         if (!topActions || !targetBtn) return;
         const selectableIds = ["btnGoHome", "btnOpenReports"];
@@ -924,8 +922,7 @@
           card.style.display = "none";
         });
         if (homeDashboard) homeDashboard.style.display = "block";
-        const btnHome = document.getElementById("btnGoHome");
-        setActiveTopButton(btnHome);
+        setActiveTopButton(document.getElementById("btnGoHome"));
       }
 
       function showOnlyPanel(panelId, clickedBtn) {
@@ -958,12 +955,8 @@
           reportsView.classList.add("open");
           reportsView.style.display = "block";
         }
-        const btnReports = document.getElementById("btnOpenReports");
-        setActiveTopButton(btnReports);
+        setActiveTopButton(document.getElementById("btnOpenReports"));
       }
-
-      // Uygulama ilk açıldığında Ana Sayfa açık olsun
-      showOnlyHome();
 
       document.addEventListener("click", (e) => {
         const homeReturn = e.target.closest("[data-go-home], #btnGoHome, #btnBackToBudget");
@@ -984,7 +977,7 @@
         }
       }, true);
 
-      // --- 2. GÜNCELLEME UYARISI (GİRİŞ EKRANINDA) & ŞİFRE DEĞİŞTİRME AKIŞI ---
+      // --- 2. GÜNCELLEME UYARISI & ŞİFRE DEĞİŞTİRME AKIŞI ---
       if (btnApply) {
         btnApply.addEventListener("click", () => {
           localStorage.setItem(PWD_RESET_FLAG, "1");
@@ -1014,21 +1007,17 @@
         });
       }
 
-      // Giriş yapıldığında (kilit ekranı kalktığında) eğer güncelleme sonrası şifre değiştirme bekleniyorsa modalı aç
-      if (lockOverlay && mainContainer) {
-        const obs = new MutationObserver(() => {
-          const isUnlocked = mainContainer.style.display !== "none" && lockOverlay.style.display === "none";
-          if (isUnlocked) {
+      // Kilit ekranı submit sonrası (döngüsüz) tek seferlik kontrol
+      const lockForm = document.getElementById("appLockForm");
+      if (lockForm) {
+        lockForm.addEventListener("submit", () => {
+          setTimeout(() => {
             if (localStorage.getItem(PWD_RESET_FLAG) === "1") {
               hideUpdateBanner();
-              if (changePwdModal) {
-                changePwdModal.style.display = "flex";
-              }
+              if (changePwdModal) changePwdModal.style.display = "flex";
             }
-          }
+          }, 400);
         });
-        obs.observe(mainContainer, { attributes: true, attributeFilter: ["style"] });
-        obs.observe(lockOverlay, { attributes: true, attributeFilter: ["style"] });
       }
 
       if (localStorage.getItem(PWD_RESET_FLAG) === "1") {
@@ -1076,15 +1065,14 @@
       checkRemoteVersion();
       setInterval(checkRemoteVersion, 60000);
 
-      // --- 3. NOTLAR BÖLÜMÜNDE DÖNEME GÖRE OTOMATİK SIRALAMA ---
+      // --- 3. NOTLAR BÖLÜMÜNDE DÖNEME GÖRE SIRALAMA (Debounced, döngüsüz) ---
       const notesTbody = document.getElementById("notesTableBody");
-      let isSortingNotes = false;
+      let sortTimer = null;
       function sortNotesByPeriod() {
-        if (!notesTbody || isSortingNotes) return;
+        if (!notesTbody) return;
         const rows = Array.from(notesTbody.querySelectorAll("tr"));
         if (rows.length <= 1) return;
-        isSortingNotes = true;
-        rows.sort((a, b) => {
+        const sorted = rows.slice().sort((a, b) => {
           const pA = (a.children[3] ? a.children[3].textContent : "").trim();
           const pB = (b.children[3] ? b.children[3].textContent : "").trim();
           const emptyA = !pA || pA.toLowerCase().includes("genel") || pA === "-";
@@ -1093,11 +1081,17 @@
           if (!emptyA && emptyB) return -1;
           return pA.localeCompare(pB, "tr");
         });
-        rows.forEach((r) => notesTbody.appendChild(r));
-        isSortingNotes = false;
+        const isSameOrder = sorted.every((row, idx) => row === rows[idx]);
+        if (isSameOrder) return;
+        notesObs.disconnect();
+        sorted.forEach((r) => notesTbody.appendChild(r));
+        notesObs.observe(notesTbody, { childList: true });
       }
+      const notesObs = new MutationObserver(() => {
+        clearTimeout(sortTimer);
+        sortTimer = setTimeout(sortNotesByPeriod, 60);
+      });
       if (notesTbody) {
-        const notesObs = new MutationObserver(() => sortNotesByPeriod());
         notesObs.observe(notesTbody, { childList: true });
       }
     })();

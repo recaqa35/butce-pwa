@@ -625,7 +625,7 @@ input[type="datetime-local"], input[type="password"], input[type="search"], sele
 
 /* Ana Sayfa Gelir / Gider üst grup (ana satır) zemin renkleri */
 #expenseTableBody tr:not(.summary-row):not(.paid-summary):not(.rem-summary):not(.profit-row):not(.loss-row):not(.unpaid-expense-row).parent-group-row td,
-#expenseTableBody tr:not(.summary-row):not(.paid-summary):not(.rem-summary):not(.profit-row):not(.loss-row):not(.unpaid-expense-row):has(strong) td,
+#expenseTableBody tr:not(.summary-row):not(.paid-summary):not(.rem-summary):not(.profit-row):not(.loss-row):not(.unpaid-expense-row) td,
 .parent-group-row td {
   background: #e0e7ff !important;
   color: #1e1b4b;
@@ -634,7 +634,7 @@ input[type="datetime-local"], input[type="password"], input[type="search"], sele
 }
 
 #incomeTableBody tr:not(.summary-row):not(.paid-summary):not(.rem-summary):not(.profit-row):not(.loss-row).parent-group-row td,
-#incomeTableBody tr:not(.summary-row):not(.paid-summary):not(.rem-summary):not(.profit-row):not(.loss-row):has(strong) td {
+#incomeTableBody tr:not(.summary-row):not(.paid-summary):not(.rem-summary):not(.profit-row):not(.loss-row) td {
   background: #ccfbf1 !important;
   color: #134e4a;
   font-weight: 700;
