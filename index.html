@@ -13,6 +13,12 @@
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
+  <!-- Yeni Sürüm Güncelleme Bannerı -->
+  <div id="updateBanner" class="update-banner" style="display:none;" role="alert">
+    <span>🚀 Yeni bir sürüm mevcut! Güncelleme sonrası güvenliğiniz için şifrenizi yeniden belirleyeceksiniz.</span>
+    <button type="button" id="btnApplyUpdate" class="update-banner-btn">Güncelle ve Yeniden Başlat</button>
+  </div>
+
   <!-- Uygulama Giriş Şifresi Ekranı -->
   <div id="appLockOverlay" class="app-lock-overlay" role="dialog" aria-modal="true" aria-labelledby="appLockTitle">
     <div class="app-lock-card">
@@ -63,6 +69,7 @@
 
   <div class="container" id="mainAppContainer" style="display:none;">
     <div class="top-actions" role="tablist" aria-label="Yönetim Menüsü">
+      <button type="button" id="btnGoHome" class="top-btn active">Ana Sayfa</button>
       <button type="button" class="top-btn" data-panel="panel-hesap">Hesap Kalemi</button>
       <button type="button" class="top-btn" data-panel="panel-kartlar">Kredi Kartları</button>
       <button type="button" class="top-btn" data-panel="panel-notlar">Notlar</button>
@@ -81,19 +88,19 @@
         </div>
         <div class="reports-topbar-actions">
           <button type="button" id="btnClearReport" class="secondary-btn">Ekranı Temizle</button>
-          <button type="button" id="btnBackToBudget" class="primary-btn">Ana Ekrana Dön</button>
+          <button type="button" id="btnBackToBudget" class="primary-btn">Ana Sayfa</button>
         </div>
       </div>
 
-      <div class="reports-dual-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(360px, 1fr)); gap:16px; margin-bottom:16px;">
+      <div class="reports-dual-grid">
         <!-- SOL PANEL: RAPORLAR İÇİN SEÇİM -->
-        <div class="reports-panel-card" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:14px;">
-          <div style="font-weight:700; font-size:15px; color:#1e3a8a; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:12px;">
+        <div class="reports-panel-card">
+          <div class="reports-panel-heading reports-heading-blue">
             1. Raporlar Bölümü (Karşılaştırma &amp; Analiz)
           </div>
 
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-            <div class="report-field" style="grid-column:1 / -1;">
+          <div class="reports-form-grid">
+            <div class="report-field field-span-full">
               <label for="reportTypeSelect">Rapor Türü</label>
               <select id="reportTypeSelect">
                 <option value="month_compare">Ay - Ay Karşılaştırma (Gelir / Gider &amp; Matris)</option>
@@ -131,18 +138,18 @@
             </div>
           </div>
 
-          <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+          <div class="reports-btn-row">
             <button type="button" id="btnGenerateReport" class="primary-btn">Rapor Oluştur</button>
           </div>
         </div>
 
         <!-- SAĞ PANEL: LİSTELER İÇİN SEÇİM -->
-        <div class="reports-panel-card" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:14px;">
-          <div style="font-weight:700; font-size:15px; color:#0f766e; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:12px;">
+        <div class="reports-panel-card">
+          <div class="reports-panel-heading reports-heading-teal">
             2. Listeler Bölümü (Geniş Yelpazeli Detay Listeleme)
           </div>
 
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="reports-form-grid">
             <div class="report-field">
               <label for="listSectionSelect">Liste Seçim Bölümü</label>
               <select id="listSectionSelect">
@@ -189,7 +196,7 @@
             </div>
           </div>
 
-          <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+          <div class="reports-btn-row">
             <button type="button" id="btnGenerateList" class="secondary-btn list-action-btn">Listele</button>
           </div>
         </div>
@@ -202,7 +209,9 @@
       <section id="panel-hesap" class="drawer-card" aria-label="Hesap Kalemi">
         <div class="drawer-header">
           <h2 id="kalemDrawerTitle" class="drawer-title">Hesap Kalemi Ekle / Yönet</h2>
-          <button type="button" class="close-btn" data-close>Kapat</button>
+          <div class="drawer-header-actions">
+            <button type="button" class="home-return-btn" data-go-home>Ana Sayfa</button>
+          </div>
         </div>
 
         <form id="kalemForm" class="kalem-form">
@@ -232,7 +241,7 @@
 
         <div class="draft-sub-box">
           <div class="draft-sub-header">
-            <span>Alt Kalemler & Her Ay Sabit Çıkacak Tutarları (İsteğe Bağlı — Örn. Oğlumun Telefonu, Kızımın Telefonu)</span>
+            <span>Alt Kalemler &amp; Her Ay Sabit Çıkacak Tutarları (İsteğe Bağlı)</span>
             <button type="button" id="btnAddDraftSub" class="small-btn">+ Alt Kalem Satırı</button>
           </div>
           <div id="draftSubList" class="draft-sub-list"></div>
@@ -243,8 +252,10 @@
 
       <section id="panel-kartlar" class="drawer-card" aria-label="Kredi Kartları">
         <div class="drawer-header">
-          <h2 class="drawer-title">Kredi Kartları, Taksit Dağıtımı & Gelecek Ay Planı</h2>
-          <button type="button" class="close-btn" data-close>Kapat</button>
+          <h2 class="drawer-title">Kredi Kartları &amp; Taksit Planı</h2>
+          <div class="drawer-header-actions">
+            <button type="button" class="home-return-btn" data-go-home>Ana Sayfa</button>
+          </div>
         </div>
 
         <div class="cc-top-row">
@@ -301,10 +312,10 @@
       <section id="panel-notlar" class="drawer-card" aria-label="Notlar">
         <div class="drawer-header">
           <h2 class="drawer-title">Notlar <span id="notesActivePeriodLabel" class="badge"></span></h2>
-          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <div class="drawer-header-actions">
             <button type="button" id="btnNormalNotAc" class="secondary-btn">+ Normal Not</button>
             <button type="button" id="btnBilgiNotlariAc" class="secondary-btn">Bilgi Notları</button>
-            <button type="button" class="close-btn" data-close>Kapat</button>
+            <button type="button" class="home-return-btn" data-go-home>Ana Sayfa</button>
           </div>
         </div>
 
@@ -329,10 +340,10 @@
         </div>
 
         <!-- Bilgi Notları Bölümü (Normal Notların Hemen Altında) -->
-        <div id="bilgiNotlariBolum" style="display:none; margin-top:14px; border:1px solid #cbd5e1; border-radius:8px; padding:12px; background:#f8fafc;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+        <div id="bilgiNotlariBolum" class="sub-section-card" style="display:none;">
+          <div class="sub-section-header">
             <strong>Bilgi Notları</strong>
-            <div style="display:flex; gap:8px; align-items:center;">
+            <div class="drawer-header-actions">
               <button type="button" id="btnYeniBilgiNotuAc" class="secondary-btn">+ Yeni Bilgi Notu</button>
               <button type="button" id="btnBilgiNotlariKapat" class="close-btn">Kapat</button>
             </div>
@@ -352,19 +363,17 @@
             </table>
           </div>
         </div>
-
-        </div>
       </section>
 
       <!-- Maaş Sekmesi -->
       <section id="panel-maas" class="drawer-card" aria-label="Maaş">
         <div class="drawer-header">
-          <h2 class="drawer-title">Maaş Listesi (Döneme Göre Büyükten Küçüğe)</h2>
-          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <h2 class="drawer-title">Maaş Listesi</h2>
+          <div class="drawer-header-actions">
             <button type="button" id="btnYeniMaasAc" class="secondary-btn">+ Yeni Maaş</button>
             <button type="button" id="btnYatirimlarAc" class="secondary-btn">Yatırımlar</button>
             <button type="button" id="btnBorclarAc" class="secondary-btn">Borçlar</button>
-            <button type="button" class="close-btn" data-close>Kapat</button>
+            <button type="button" class="home-return-btn" data-go-home>Ana Sayfa</button>
           </div>
         </div>
 
@@ -391,46 +400,46 @@
         </div>
 
         <!-- Maaş Listesinin Hemen Altında Yatırımlar Bölümü -->
-        <div id="yatirimAltBolum" style="margin-top:16px; border:1px solid #cbd5e1; border-radius:8px; padding:12px; background:#f8fafc;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+        <div id="yatirimAltBolum" class="sub-section-card">
+          <div class="sub-section-header">
             <strong>Yatırımlar Özeti</strong>
             <button type="button" id="btnYatirimDetayToggle" class="close-btn">Kapat</button>
           </div>
           <div id="yatirimDetayIcerik">
-            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-bottom:12px; background:#fff; border:1px solid #e2e8f0; padding:10px; border-radius:8px;">
+            <div class="yatirim-kur-grid">
               <div>
                 <div style="font-weight:600;">Dolar ($): <span id="ozetDolarDeger">0</span> <span id="ozetDolarTl"></span></div>
-                <label style="display:flex; gap:6px; align-items:center; font-size:12px; margin-top:4px;">
+                <label class="yatirim-kur-label">
                   <span>Dolar Kuru:</span>
-                  <input type="text" inputmode="decimal" class="yat-kur-girdi" data-kur-key="dolar" placeholder="Kur" style="width:100px; padding:3px 6px;" />
+                  <input type="text" inputmode="decimal" class="yat-kur-girdi" data-kur-key="dolar" placeholder="Kur" />
                 </label>
               </div>
               <div>
                 <div style="font-weight:600;">Euro (€): <span id="ozetEuroDeger">0</span> <span id="ozetEuroTl"></span></div>
-                <label style="display:flex; gap:6px; align-items:center; font-size:12px; margin-top:4px;">
+                <label class="yatirim-kur-label">
                   <span>Euro Kuru:</span>
-                  <input type="text" inputmode="decimal" class="yat-kur-girdi" data-kur-key="euro" placeholder="Kur" style="width:100px; padding:3px 6px;" />
+                  <input type="text" inputmode="decimal" class="yat-kur-girdi" data-kur-key="euro" placeholder="Kur" />
                 </label>
               </div>
               <div>
                 <div style="font-weight:600;">Nakit (₺): <span id="ozetNakitDeger">0</span> <span id="ozetNakitTl"></span></div>
-                <label style="display:flex; gap:6px; align-items:center; font-size:12px; margin-top:4px;">
+                <label class="yatirim-kur-label">
                   <span>Nakit Katsayı/Kur:</span>
-                  <input type="text" inputmode="decimal" class="yat-kur-girdi" data-kur-key="nakit" placeholder="Kur (ops.)" style="width:100px; padding:3px 6px;" />
+                  <input type="text" inputmode="decimal" class="yat-kur-girdi" data-kur-key="nakit" placeholder="Kur (ops.)" />
                 </label>
               </div>
               <div>
                 <div style="font-weight:600;">Altın (gr): <span id="ozetAltinDeger">0</span> <span id="ozetAltinTl"></span></div>
-                <label style="display:flex; gap:6px; align-items:center; font-size:12px; margin-top:4px;">
+                <label class="yatirim-kur-label">
                   <span>Altın Gram Kuru:</span>
-                  <input type="text" inputmode="decimal" class="yat-kur-girdi" data-kur-key="altin" placeholder="Kur" style="width:100px; padding:3px 6px;" />
+                  <input type="text" inputmode="decimal" class="yat-kur-girdi" data-kur-key="altin" placeholder="Kur" />
                 </label>
               </div>
               <div>
                 <div style="font-weight:600;">Diğer: <span id="ozetDigerDeger">0</span> <span id="ozetDigerTl"></span></div>
-                <label style="display:flex; gap:6px; align-items:center; font-size:12px; margin-top:4px;">
+                <label class="yatirim-kur-label">
                   <span>Diğer Kuru:</span>
-                  <input type="text" inputmode="decimal" class="yat-kur-girdi" data-kur-key="diger" placeholder="Kur" style="width:100px; padding:3px 6px;" />
+                  <input type="text" inputmode="decimal" class="yat-kur-girdi" data-kur-key="diger" placeholder="Kur" />
                 </label>
               </div>
             </div>
@@ -459,8 +468,8 @@
         </div>
 
         <!-- Yatırımlar Listesinin Altında Borçlar Listesi & Cinsine Göre Toplam Borçlar -->
-        <div id="borclarAltBolum" style="margin-top:16px; border:1px solid #cbd5e1; border-radius:8px; padding:12px; background:#fff;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+        <div id="borclarAltBolum" class="sub-section-card sub-section-white">
+          <div class="sub-section-header">
             <strong>Borçlar Listesi</strong>
             <div id="borcCinsToplamlari" style="display:flex; gap:10px; flex-wrap:wrap; font-weight:600;"></div>
           </div>
@@ -481,81 +490,84 @@
         </div>
       </section>
 
-      <div class="period-bar">
-        <div class="period-control">
-          <label for="periodMonth">Dönem (Ay):</label>
-          <select id="periodMonth"></select>
-          <button type="button" id="btnNewMonth" class="period-new-btn">+ Yeni Ay</button>
-          <button type="button" id="btnDeleteMonth" class="period-del-btn">Dönem Sil</button>
-        </div>
-        <div class="drive-mini">
-          <span id="driveStatus">Drive: Bağlı değil</span>
-          <button type="button" id="btnDriveConnect" class="drive-btn">Drive Bağlan</button>
-          <button type="button" id="btnDriveSync" class="drive-btn">Şimdi Drive'a Yaz</button>
-        </div>
-      </div>
-
-      <main class="main-grid">
-        <section class="panel" aria-label="Gider Kalemleri">
-          <h2 class="panel-title">Gider Kalemleri</h2>
-          <div id="expenseSheetFrame" class="sheet-frame">
-            <table class="excel-table">
-              <thead>
-                <tr>
-                  <th>Hesap Kalemi</th>
-                  <th>Tutar</th>
-                  <th>Son Ödeme Tarihi</th>
-                  <th>Açıklama</th>
-                  <th>Ödendi</th>
-                </tr>
-              </thead>
-              <tbody id="expenseTableBody"></tbody>
-            </table>
+      <!-- ANA SAYFA EKRANI (Alt sekmeler açıldığında gizlenir) -->
+      <div id="homeDashboard">
+        <div class="period-bar">
+          <div class="period-control">
+            <label for="periodMonth">Dönem (Ay):</label>
+            <select id="periodMonth"></select>
+            <button type="button" id="btnNewMonth" class="period-new-btn">+ Yeni Ay</button>
+            <button type="button" id="btnDeleteMonth" class="period-del-btn">Dönem Sil</button>
           </div>
-        </section>
-
-        <div>
-          <section class="panel" aria-label="Gelir Kalemleri">
-            <h2 class="panel-title">Gelir Kalemleri</h2>
-            <div id="incomeSheetFrame" class="sheet-frame">
-              <table class="excel-table">
-                <thead>
-                  <tr>
-                    <th>Gelir Kalemi</th>
-                    <th>Tutar</th>
-                    <th>Açıklama</th>
-                  </tr>
-                </thead>
-                <tbody id="incomeTableBody"></tbody>
-              </table>
-            </div>
-          </section>
-
-          <section class="panel panel-spaced" aria-label="Dönemsel Notlar">
-            <h2 class="panel-title">Dönemsel Notlar <span id="periodNotesTitleBadge" class="badge"></span></h2>
-            <div id="periodNotesSheetFrame" class="sheet-frame sheet-frame-compact">
-              <table class="excel-table">
-                <thead>
-                  <tr>
-                    <th>Not</th>
-                    <th>Son Tarih</th>
-                    <th>Yapıldı</th>
-                  </tr>
-                </thead>
-                <tbody id="periodNotesTableBody"></tbody>
-              </table>
-            </div>
-          </section>
-
-          <!-- Dönemsel Notların Altında Borçlar Özeti (Tıklanınca Ayrıntı Çıkar) -->
-          <section id="anaBorclarPanel" class="panel panel-spaced" aria-label="Borçlar">
-            <h2 id="anaBorclarBaslik" class="panel-title" style="cursor:pointer;">
-              Borçlar <span id="anaBorclarOzetBadge" class="badge"></span>
-            </h2>
-            <div id="anaBorclarAyrinti" style="display:none; padding:10px 12px; border:1px solid #e2e8f0; border-radius:8px; background:#f8fafc;"></div>
-          </section>
+          <div class="drive-mini">
+            <span id="driveStatus">Drive: Bağlı değil</span>
+            <button type="button" id="btnDriveConnect" class="drive-btn">Drive Bağlan</button>
+            <button type="button" id="btnDriveSync" class="drive-btn">Şimdi Drive'a Yaz</button>
+          </div>
         </div>
-      </main>
+
+        <main class="main-grid">
+          <section class="panel" aria-label="Gider Kalemleri">
+            <h2 class="panel-title">Gider Kalemleri</h2>
+            <div id="expenseSheetFrame" class="sheet-frame">
+              <table class="excel-table home-responsive-table">
+                <thead>
+                  <tr>
+                    <th>Hesap Kalemi</th>
+                    <th>Tutar</th>
+                    <th>Son Ödeme Tarihi</th>
+                    <th>Açıklama</th>
+                    <th>Ödendi</th>
+                  </tr>
+                </thead>
+                <tbody id="expenseTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <div class="home-right-col">
+            <section class="panel" aria-label="Gelir Kalemleri">
+              <h2 class="panel-title">Gelir Kalemleri</h2>
+              <div id="incomeSheetFrame" class="sheet-frame">
+                <table class="excel-table home-responsive-table">
+                  <thead>
+                    <tr>
+                      <th>Gelir Kalemi</th>
+                      <th>Tutar</th>
+                      <th>Açıklama</th>
+                    </tr>
+                  </thead>
+                  <tbody id="incomeTableBody"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="panel panel-spaced" aria-label="Dönemsel Notlar">
+              <h2 class="panel-title">Dönemsel Notlar <span id="periodNotesTitleBadge" class="badge"></span></h2>
+              <div id="periodNotesSheetFrame" class="sheet-frame sheet-frame-compact">
+                <table class="excel-table home-responsive-table">
+                  <thead>
+                    <tr>
+                      <th>Not</th>
+                      <th>Son Tarih</th>
+                      <th>Yapıldı</th>
+                    </tr>
+                  </thead>
+                  <tbody id="periodNotesTableBody"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <!-- Dönemsel Notların Altında Borçlar Özeti (Tıklanınca Ayrıntı Çıkar) -->
+            <section id="anaBorclarPanel" class="panel panel-spaced" aria-label="Borçlar">
+              <h2 id="anaBorclarBaslik" class="panel-title" style="cursor:pointer;">
+                Borçlar <span id="anaBorclarOzetBadge" class="badge"></span>
+              </h2>
+              <div id="anaBorclarAyrinti" style="display:none; padding:10px 12px; border:1px solid #e2e8f0; border-radius:8px; background:#f8fafc;"></div>
+            </section>
+          </div>
+        </main>
+      </div>
     </div>
   </div>
 
@@ -762,7 +774,7 @@
     </div>
   </div>
 
-  <!-- Ana Ekranda "Kredi Kartı" Yazısına Tıklanınca Açılan Mevcut Kart Borcu / Ödenen Miktar Modalı -->
+  <!-- Kredi Kartı Ödeme ve Kalan Borç Modalı -->
   <div id="krediKartOdemeModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.5); align-items:center; justify-content:center; z-index:99999;">
     <div style="background:#fff; color:#0f172a; width:min(540px,95vw); max-height:90vh; overflow-y:auto; border-radius:10px; padding:18px 20px; box-shadow:0 16px 40px rgba(0,0,0,0.28);">
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:14px;">
@@ -798,7 +810,7 @@
     </div>
   </div>
 
-  <!-- Ana Ekranda "Maaş" Yazısına Tıklanınca Açılan Kur / Dolar İşlem / Tutar Modalı -->
+  <!-- Yatırımdaki Doları Boz ve Maaşa Ekle Modalı -->
   <div id="maasKurModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.5); align-items:center; justify-content:center; z-index:99999;">
     <div style="background:#fff; color:#0f172a; width:min(580px,95vw); border-radius:10px; padding:18px 20px; box-shadow:0 16px 40px rgba(0,0,0,0.28);">
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:14px;">
@@ -832,16 +844,6 @@
     </div>
   </div>
 
-  <script>
-    if ("serviceWorker" in navigator) {
-      let swRefreshing = false;
-      navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (swRefreshing) return;
-        swRefreshing = true;
-        window.location.reload();
-      });
-    }
-  </script>
   <script type="module" src="./app.js"></script>
 </body>
 </html>
