@@ -1,5 +1,5 @@
 {
-  "version": "3.03",
+  "version": "3.04",
   "releasedAt": "2026-12-30",
-  "note": "Mobil tablo düzeni, aktif sekme durumu, sürüm güncelleme kontrolü ve modern estetik tema"
+  "note": "Güncelleme sonrası şifre belirleme ekranına yönlendirme ve banner gizleme düzeltmesi"
 }

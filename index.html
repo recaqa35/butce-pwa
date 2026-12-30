@@ -847,39 +847,113 @@
   
   <script>
     (function () {
-      const CURRENT_APP_VERSION = "3.03";
+      const CURRENT_APP_VERSION = "3.04";
+      const PWD_RESET_FLAG = "butce_force_pwd_reset_on_update";
+      const PWD_HASH_KEYS = ["butce_app_password", "butce_app_password_hash", "app_password_hash", "butce_pwd_hash"];
       const banner = document.getElementById("updateBanner");
       const btnApply = document.getElementById("btnApplyUpdate");
+      const lockOverlay = document.getElementById("appLockOverlay");
+      const mainContainer = document.getElementById("mainAppContainer");
+      const lockTitle = document.getElementById("appLockTitle");
+      const lockSubtitle = document.getElementById("appLockSubtitle");
+      const lockForm = document.getElementById("appLockForm");
+      const lockInput = document.getElementById("appLockInput");
+      const lockConfirm = document.getElementById("appLockConfirmInput");
+      const lockError = document.getElementById("appLockError");
       let waitingWorker = null;
 
       function showUpdateBanner(worker) {
         waitingWorker = worker || null;
+        if (localStorage.getItem(PWD_RESET_FLAG) === "1") return;
         if (banner) banner.style.display = "flex";
+      }
+
+      function hideUpdateBanner() {
+        if (banner) banner.style.display = "none";
+      }
+
+      function enterPasswordResetMode() {
+        hideUpdateBanner();
+        if (mainContainer) mainContainer.style.display = "none";
+        if (lockOverlay) lockOverlay.style.display = "flex";
+        if (lockTitle) lockTitle.textContent = "Yeni Şifre Belirleyin";
+        if (lockSubtitle) lockSubtitle.textContent = "Güncelleme tamamlandı. Güvenliğiniz için yeni giriş şifrenizi belirleyin.";
+        if (lockConfirm) {
+          lockConfirm.style.display = "block";
+          lockConfirm.required = true;
+        }
+        if (lockError) lockError.textContent = "";
+        if (lockInput) {
+          lockInput.value = "";
+          lockInput.placeholder = "Yeni Şifre";
+          lockInput.focus();
+        }
+        if (lockConfirm) {
+          lockConfirm.value = "";
+          lockConfirm.placeholder = "Yeni Şifre (Tekrar)";
+        }
+
+        if (lockForm) {
+          lockForm.addEventListener("submit", function onResetSubmit(e) {
+            if (localStorage.getItem(PWD_RESET_FLAG) !== "1") return;
+            const p1 = (lockInput?.value || "").trim();
+            const p2 = (lockConfirm?.value || "").trim();
+            if (!p1 || p1.length < 1) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+              if (lockError) lockError.textContent = "Lütfen yeni bir şifre girin.";
+              return;
+            }
+            if (p1 !== p2) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+              if (lockError) lockError.textContent = "Şifreler eşleşmiyor.";
+              return;
+            }
+            // Şifre eşleşti: flag'i temizle ve yeni sürümün kaydedildiğini işaretle
+            localStorage.removeItem(PWD_RESET_FLAG);
+            localStorage.setItem("butce_installed_version", CURRENT_APP_VERSION);
+            hideUpdateBanner();
+          }, true);
+        }
+      }
+
+      // Güncelleme sonrası sayfa açıldığında şifre sıfırlama modunu zorla
+      if (localStorage.getItem(PWD_RESET_FLAG) === "1") {
+        enterPasswordResetMode();
       }
 
       if (btnApply) {
         btnApply.addEventListener("click", () => {
-          localStorage.setItem("butce_force_pwd_reset_on_update", "1");
+          localStorage.setItem(PWD_RESET_FLAG, "1");
+          // Mevcut şifre kayıtlarını temizle ki app.js yeni şifre oluşturma moduna geçsin
+          PWD_HASH_KEYS.forEach((k) => localStorage.removeItem(k));
+          sessionStorage.clear();
+          hideUpdateBanner();
+
           if (waitingWorker) {
             waitingWorker.postMessage({ type: "SKIP_WAITING" });
           }
+
           if ("caches" in window) {
             caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).finally(() => {
-              window.location.reload();
+              window.location.replace(window.location.pathname + "?v=" + CURRENT_APP_VERSION + "&reset=1");
             });
           } else {
-            window.location.reload();
+            window.location.replace(window.location.pathname + "?v=" + CURRENT_APP_VERSION + "&reset=1");
           }
         });
       }
 
       async function checkRemoteVersion() {
+        if (localStorage.getItem(PWD_RESET_FLAG) === "1") return;
         try {
           const res = await fetch("./version.json?t=" + Date.now(), { cache: "no-store" });
           if (!res.ok) return;
           const data = await res.json();
           const remoteVer = String(data && data.version ? data.version : "").trim();
-          if (remoteVer && remoteVer !== CURRENT_APP_VERSION) {
+          const installedVer = localStorage.getItem("butce_installed_version") || CURRENT_APP_VERSION;
+          if (remoteVer && remoteVer !== installedVer && remoteVer !== CURRENT_APP_VERSION) {
             showUpdateBanner(null);
           }
         } catch (_) {}
@@ -888,7 +962,9 @@
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("./sw.js?v=" + CURRENT_APP_VERSION).then((reg) => {
           reg.update().catch(() => {});
-          if (reg.waiting) showUpdateBanner(reg.waiting);
+          if (reg.waiting && localStorage.getItem(PWD_RESET_FLAG) !== "1") {
+            showUpdateBanner(reg.waiting);
+          }
           reg.addEventListener("updatefound", () => {
             const newWorker = reg.installing;
             if (!newWorker) return;
@@ -925,7 +1001,6 @@
       }
     })();
   </script>
-
   <script type="module" src="./app.js"></script>
 </body>
 </html>

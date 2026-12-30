@@ -1,4 +1,4 @@
-const CACHE_VERSION = "3.03";
+const CACHE_VERSION = "3.04";
 const CACHE_NAME = `butce-dynamic-v${CACHE_VERSION}`;
 const ASSETS_TO_CACHE = [
   "./",
